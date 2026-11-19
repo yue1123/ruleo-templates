@@ -3,9 +3,9 @@ import { mount } from '@vue/test-utils'
 import WelcomeView from './WelcomeView.vue'
 
 describe('WelcomeView', () => {
-  it('显示标题和要编辑的文件', () => {
+  it('点击按钮后计数加一', async () => {
     const wrapper = mount(WelcomeView)
-    expect(wrapper.get('h1').text()).toBe('一切就绪')
-    expect(wrapper.get('code').text()).toBe('src/views/WelcomeView.vue')
+    await wrapper.get('button').trigger('click')
+    expect(wrapper.get('button').text()).toBe('点击次数 1')
   })
 })
