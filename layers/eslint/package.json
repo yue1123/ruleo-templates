@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "lint": "oxlint --deny-warnings && eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
+    "lint:fix": "oxlint --fix && eslint . --fix --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content"
+  },
+  "devDependencies": {
+    "@ruleo/eslint-config": "^0.0.0",
+    "eslint": "^10.14.0",
+    "jiti": "^2.7.0",
+    "oxlint": "^1.90.0"
+  }
+}

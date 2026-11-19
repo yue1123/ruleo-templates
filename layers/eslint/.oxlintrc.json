@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // 规则来自 @ruleo/eslint-config；这里只写规则以外的设置（oxlint 的 extends 不继承 env 和 ignorePatterns）
+  "extends": ["./node_modules/@ruleo/eslint-config/oxlintrc.json"],
+  "env": {
+    "builtin": true,
+    "es2026": true,
+    "browser": true
+  },
+  "ignorePatterns": ["**/node_modules", "**/dist", "**/coverage"]
+}

@@ -1,0 +1,35 @@
+# fe-templates
+
+`create-ruleo`（`@ruleo/create`）使用的模板仓库。CLI 运行时拉取本仓库（默认 `main` 分支），合并到 `main` 后立即生效。
+
+为什么这样设计，见 ruleo 文档站的「架构决策 → 创建项目」。
+
+## 结构
+
+```
+templates.json        清单：schemaVersion + 每个模板的说明和用到的层
+layers/<层>/          几个模板共用的文件
+templates/<模板>/     这个模板独有的文件，最后叠加
+```
+
+- 按 `layers` 的顺序叠加，最后叠加 `templates/<模板>/`；本 README 等其他文件不会进入生成的项目
+- `package.json`（包括子目录里的）在多个层里出现时深合并；同一个键写了不同的值会报错
+- 其他文件只能出现在一处，重复会报错
+- 生成时根目录 `package.json` 的 `name` 会改成项目名
+
+| 层          | 内容                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
+| `base`      | TS、Prettier、lefthook（@ruleo/lefthook-config）、`.gitignore`           |
+| `eslint`    | oxlint + ESLint 的依赖、脚本、`.oxlintrc.json`；`eslint.config.ts` 按框架写在模板里 |
+| `stylelint` | Stylelint 的依赖、脚本、`stylelint.config.ts`                           |
+| `depcheck`  | dependency-cruiser 的依赖、脚本；`.dependency-cruiser.ts` 按框架写在模板里 |
+| `vitest`    | Vitest + jsdom 的依赖和脚本                                             |
+
+质量工具由模板决定，不给使用者开关；按框架不同的配置文件放在模板目录里。
+
+## 调试模板
+
+```sh
+create-ruleo my-app --template vue-app --source ../fe-templates      # 读工作区，不用先提交
+create-ruleo my-app --template vue-app --source ../fe-templates --ref some-branch
+```

@@ -1,0 +1,22 @@
+{
+  "name": "placeholder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prepare": "lefthook install",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@ruleo/lefthook-config": "^0.0.0",
+    "@ruleo/ts-config": "^0.0.0",
+    "@types/node": "^24.19.2",
+    "lefthook": "^2.2.2",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3"
+  }
+}

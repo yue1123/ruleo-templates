@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "depcheck": "depcruise src --config .dependency-cruiser.ts --output-type err-long"
+  },
+  "devDependencies": {
+    "@ruleo/depcruise-config": "^0.0.0",
+    "dependency-cruiser": "^18.7.1"
+  }
+}

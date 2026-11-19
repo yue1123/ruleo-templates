@@ -1,0 +1,3 @@
+# 通用规则来自 @ruleo/lefthook-config，这里只放本项目特有的配置
+extends:
+  - node_modules/@ruleo/lefthook-config/lefthook.yml

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "templates": {
+    "vue-app": {
+      "description": "Vue 应用（Vite + Vue Router + Pinia）",
+      "layers": ["base", "eslint", "stylelint", "depcheck", "vitest"]
+    }
+  }
+}
