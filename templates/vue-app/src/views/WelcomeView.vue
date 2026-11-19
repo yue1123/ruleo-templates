@@ -4,63 +4,118 @@
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
-const count = ref(0)
+/** 本项目的分层，从上到下；上层可以依赖下层，反过来不行（由 pnpm depcheck 检查） */
+const LAYERS = [
+  { name: 'router', path: 'src/router/', role: '路由表' },
+  { name: 'views', path: 'src/views/', role: '页面，组合组件和逻辑' },
+  { name: 'components', path: 'src/components/', role: '可复用组件，数据从 props 传入' },
+  { name: 'composables', path: 'src/composables/', role: '业务逻辑' },
+  { name: 'stores', path: 'src/stores/', role: '客户端 UI 状态' },
+  { name: 'api', path: 'src/api/', role: '请求和数据转换' },
+  { name: 'types / utils', path: 'src/types/、src/utils/', role: '类型和纯函数' },
+] as const
 
-const commands = [
-  { name: 'pnpm dev', description: '启动开发服务器' },
-  { name: 'pnpm verify', description: '类型检查、lint、样式检查、依赖检查和测试' },
-  { name: 'pnpm lint:fix', description: '自动修复 import 排序等可修复的问题' },
-]
+const FILE = 'src/views/WelcomeView.vue'
 
-const links = [
-  { title: 'Vue', description: '组件、响应式和组合式 API', href: 'https://vuejs.org/' },
-  { title: 'Vite', description: '开发服务器和构建', href: 'https://vite.dev/' },
-  { title: 'Vue Router', description: '路由表在 src/router/', href: 'https://router.vuejs.org/' },
-  { title: 'Pinia', description: '只放客户端 UI 状态', href: 'https://pinia.vuejs.org/' },
-]
+const selectedIndex = ref(1)
+const selected = computed(() => LAYERS[selectedIndex.value] ?? LAYERS[0])
+
+/** 选中的层抬起一格，它上面的层再抬一格，选中的层上下都留出空隙 */
+function liftOf(index: number): number {
+  if (index < selectedIndex.value) return 2
+  return index === selectedIndex.value ? 1 : 0
+}
+
+const isSpread = ref(false)
+const isReady = ref(false)
+const tilt = ref({ x: 0, y: 0 })
+
+function handlePointerMove(event: PointerEvent): void {
+  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  tilt.value = {
+    x: (event.clientY - bounds.top) / bounds.height - 0.5,
+    y: (event.clientX - bounds.left) / bounds.width - 0.5,
+  }
+}
+
+function handlePointerLeave(): void {
+  tilt.value = { x: 0, y: 0 }
+  isSpread.value = false
+}
+
+const isCopied = ref(false)
+const copiedTimer: { id?: ReturnType<typeof setTimeout> } = {}
+
+async function copyFile(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(FILE)
+  } catch {
+    return
+  }
+  isCopied.value = true
+  clearTimeout(copiedTimer.id)
+  copiedTimer.id = setTimeout(() => {
+    isCopied.value = false
+  }, 1600)
+}
+
+onMounted(() => {
+  // 稍等一下再展开，层叠起来的过程才有过渡。不用 requestAnimationFrame：页面在后台标签页里打开时它不会执行，平板会一直叠在一起
+  setTimeout(() => {
+    isReady.value = true
+  }, 80)
+})
+
+onBeforeUnmount(() => clearTimeout(copiedTimer.id))
 </script>
 
 <template>
   <main class="welcome">
-    <section class="hero">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-        <path class="logo-layer logo-layer--bottom" d="M32 40 6 27v10l26 13 26-13V27z" />
-        <path class="logo-layer logo-layer--middle" d="M32 30 6 17v10l26 13 26-13V17z" />
-        <path class="logo-layer logo-layer--top" d="M32 4 6 17l26 13 26-13z" />
-      </svg>
-      <h1 class="title">项目已就绪</h1>
-      <p class="subtitle">
-        Vue + Vite，带上了团队统一的 TypeScript、lint、样式检查、依赖检查、Git hooks 和测试配置。
-      </p>
-      <button type="button" class="counter" @click="count += 1">点击次数：{{ count }}</button>
-      <p class="hint">编辑 <code>src/views/WelcomeView.vue</code>，保存后页面会自动更新。</p>
-    </section>
+    <div
+      class="scene"
+      :class="{ 'is-spread': isSpread, 'is-ready': isReady }"
+      :style="{ '--tilt-x': tilt.x, '--tilt-y': tilt.y }"
+      @pointerenter="isSpread = true"
+      @pointermove="handlePointerMove"
+      @pointerleave="handlePointerLeave"
+    >
+      <div class="stack">
+        <button
+          v-for="(layer, index) in LAYERS"
+          :key="layer.name"
+          type="button"
+          class="plate"
+          :class="{ 'is-selected': index === selectedIndex }"
+          :style="{
+            '--depth': LAYERS.length - 1 - index,
+            '--lift': liftOf(index),
+            '--hue': 235 - index * 13,
+          }"
+          :aria-label="`${layer.name}：${layer.role}`"
+          :aria-pressed="index === selectedIndex"
+          @click="selectedIndex = index"
+          @focus="selectedIndex = index"
+        />
+      </div>
+    </div>
 
-    <section class="panel" aria-labelledby="commands-title">
-      <h2 id="commands-title" class="panel-title">常用命令</h2>
-      <ul class="commands">
-        <li v-for="command in commands" :key="command.name" class="command">
-          <code>{{ command.name }}</code>
-          <span>{{ command.description }}</span>
-        </li>
-      </ul>
-    </section>
+    <section class="copy">
+      <h1 class="title">一切就绪</h1>
+      <p class="lead">从这个文件开始改：</p>
+      <button type="button" class="file" @click="copyFile">
+        <code>{{ FILE }}</code>
+        <span class="file-state" aria-live="polite">{{ isCopied ? '已复制' : '复制' }}</span>
+      </button>
 
-    <nav class="links" aria-label="文档">
-      <a
-        v-for="link in links"
-        :key="link.title"
-        class="link"
-        :href="link.href"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <strong>{{ link.title }}</strong>
-        <span>{{ link.description }}</span>
-      </a>
-    </nav>
+      <div class="detail" aria-live="polite">
+        <p class="detail-name">{{ selected.name }}</p>
+        <p class="detail-path">{{ selected.path }}</p>
+        <p class="detail-role">{{ selected.role }}</p>
+      </div>
+      <p class="note">点选这些层看看各放什么。上层可以依赖下层，反过来不行。</p>
+    </section>
   </main>
 </template>
 
@@ -73,197 +128,219 @@ body {
 
 <style scoped>
 .welcome {
-  --text: #1f2328;
-  --muted: #59636e;
-  --surface: #ffffff;
-  --border: #d8dee4;
-  --accent: #42b883;
-  --accent-strong: #2f9e6e;
-  --accent-soft: rgb(66 184 131 / 12%);
+  --ink: #18202b;
+  --muted: #6b7684;
+  --base: #eceff3;
+  --line: rgb(24 32 43 / 12%);
+  --plate-light: 80%;
+  --plate-alpha: 72%;
+  --mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
   box-sizing: border-box;
 
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
   min-height: 100vh;
-  padding: 4rem 1.5rem;
+  padding: clamp(2rem, 6vw, 6rem);
   font-family:
     system-ui,
     -apple-system,
-    'Segoe UI',
     'PingFang SC',
     'Microsoft YaHei',
     sans-serif;
-  line-height: 1.6;
-  color: var(--text);
-  background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 60%), #f6f8fa;
+  color: var(--ink);
+  background: var(--base);
 }
 
 @media (prefers-color-scheme: dark) {
   .welcome {
-    --text: #e6edf3;
-    --muted: #9198a1;
-    --surface: #151b23;
-    --border: #3d444d;
-    --accent-soft: rgb(66 184 131 / 18%);
-
-    background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 60%), #0d1117;
+    --ink: #e8ecf1;
+    --muted: #8b95a3;
+    --base: #12161c;
+    --line: rgb(232 236 241 / 14%);
+    --plate-light: 34%;
+    --plate-alpha: 70%;
   }
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: center;
-  max-width: 40rem;
-  text-align: center;
+/* 层叠的平板 */
+
+.scene {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  perspective: 1400px;
 }
 
-.logo {
-  width: 5rem;
-  height: 5rem;
-  filter: drop-shadow(0 8px 24px rgb(66 184 131 / 35%));
+.stack {
+  --gap: 0px;
+
+  position: relative;
+  width: min(15rem, 55vw);
+  aspect-ratio: 1;
+  transform: rotateX(calc(58deg - var(--tilt-x) * 12deg))
+    rotateZ(calc(-45deg + var(--tilt-y) * 14deg));
+  transform-style: preserve-3d;
 }
 
-.logo-layer--top {
-  fill: var(--accent);
+.is-ready .stack {
+  --gap: 16px;
 }
 
-.logo-layer--middle {
-  opacity: 0.75;
-  fill: var(--accent-strong);
+.is-ready.is-spread .stack {
+  --gap: 34px;
 }
 
-.logo-layer--bottom {
-  opacity: 0.6;
-  fill: #35495e;
+.plate {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: pointer;
+  background: hsl(var(--hue) 55% var(--plate-light) / var(--plate-alpha));
+  border: 1px solid hsl(var(--hue) 55% 50% / 70%);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 25%) inset;
+  transform: translateZ(calc(var(--depth) * var(--gap) + var(--lift) * 18px));
+}
+
+.plate:hover {
+  border-color: hsl(var(--hue) 60% 50%);
+}
+
+.plate.is-selected {
+  background: hsl(var(--hue) 62% 52%);
+  border-color: hsl(var(--hue) 62% 45%);
+  box-shadow: 0 24px 40px -12px hsl(var(--hue) 60% 40% / 55%);
+}
+
+.plate:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* 文字 */
+
+.copy {
+  max-width: 30rem;
 }
 
 .title {
-  margin: 0;
-  font-size: clamp(2rem, 6vw, 3rem);
-  line-height: 1.2;
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
-.subtitle {
-  margin: 0;
+.lead {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
   color: var(--muted);
 }
 
-.counter {
-  padding: 0.6rem 1.4rem;
+.file {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 0.5rem 0.85rem;
   font: inherit;
-  font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
   cursor: pointer;
-  background: var(--accent);
-  border: none;
-  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
-.counter:hover {
-  background: var(--accent-strong);
+.file code {
+  font-family: var(--mono);
+  font-size: 0.9em;
 }
 
-.counter:focus-visible,
-.link:focus-visible {
-  outline: 2px solid var(--accent);
+.file-state {
+  font-size: 0.75em;
+  color: var(--muted);
+}
+
+.file:hover {
+  border-color: var(--ink);
+}
+
+.file:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-.hint {
+.detail {
+  padding-top: 1.5rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.detail-name {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.detail-path {
+  margin: 0.25rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
-code {
-  padding: 0.1rem 0.4rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.875em;
-  background: var(--accent-soft);
-  border-radius: 4px;
+.detail-role {
+  margin: 0.75rem 0 0;
 }
 
-.panel {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 40rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.panel-title {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-}
-
-.commands {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.command {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  align-items: baseline;
+.note {
+  margin: 2rem 0 0;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
-.command code {
-  color: var(--text);
+/* 触屏没有悬停：平板默认展开，每一层都点得到 */
+@media (hover: none) {
+  .is-ready .stack {
+    --gap: 34px;
+  }
 }
 
-.links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1rem;
-  width: 100%;
-  max-width: 40rem;
-}
+@media (width <= 720px) {
+  .welcome {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-content: start;
+  }
 
-.link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem;
-  color: inherit;
-  text-decoration: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
+  /* 平板向上展开，底部对齐才不会被顶出屏幕 */
+  .scene {
+    box-sizing: border-box;
+    place-items: end center;
+    height: 25rem;
+    aspect-ratio: auto;
+    padding-bottom: 2.5rem;
+  }
 
-.link span {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.link:hover {
-  border-color: var(--accent);
+  .stack {
+    width: min(11rem, 46vw);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .counter {
-    transition: background 0.2s;
+  .stack {
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .link {
+  .plate {
     transition:
-      border-color 0.2s,
-      transform 0.2s;
-  }
-
-  .link:hover {
-    transform: translateY(-2px);
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      background 0.3s,
+      border-color 0.3s,
+      box-shadow 0.3s;
   }
 }
 </style>
