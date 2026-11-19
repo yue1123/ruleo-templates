@@ -76,6 +76,7 @@ body {
   --border: #e5e4e7;
   --accent: #2f9e6e;
   --accent-soft: rgb(66 184 131 / 14%);
+  --glow: 0.5;
 
   box-sizing: border-box;
   display: flex;
@@ -103,6 +104,7 @@ body {
     --border: #2e303a;
     --accent: #42b883;
     --accent-soft: rgb(66 184 131 / 16%);
+    --glow: 0.65;
   }
 }
 
@@ -120,12 +122,28 @@ body {
 }
 
 .graphic {
+  position: relative;
   display: grid;
   place-items: center;
   width: 12rem;
   height: 11rem;
   margin-bottom: 1rem;
+  isolation: isolate;
   perspective: 900px;
+}
+
+.graphic::before {
+  /* 平板周围淡淡的光晕，颜色和平板一样从下到上是 pnpm、Vite、Vue */
+  position: absolute;
+  inset: -15% -25% -10%;
+  z-index: -1;
+  content: '';
+  background:
+    radial-gradient(circle at 50% 30%, rgb(66 184 131 / 55%), transparent 55%),
+    radial-gradient(circle at 35% 60%, rgb(154 92 246 / 45%), transparent 55%),
+    radial-gradient(circle at 60% 85%, rgb(246 146 32 / 45%), transparent 55%);
+  filter: blur(32px);
+  opacity: var(--glow);
 }
 
 .stack {
