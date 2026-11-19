@@ -3,10 +3,9 @@ import { mount } from '@vue/test-utils'
 import WelcomeView from './WelcomeView.vue'
 
 describe('WelcomeView', () => {
-  it('点选一层后显示它的目录和职责', async () => {
+  it('显示标题和要编辑的文件', () => {
     const wrapper = mount(WelcomeView)
-    await wrapper.get('button[aria-label^="components"]').trigger('click')
-    expect(wrapper.get('.detail-path').text()).toBe('src/components/')
-    expect(wrapper.get('button[aria-label^="components"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('h1').text()).toBe('一切就绪')
+    expect(wrapper.get('code').text()).toBe('src/views/WelcomeView.vue')
   })
 })
