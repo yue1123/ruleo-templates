@@ -17,15 +17,17 @@ templates/<模板>/     这个模板独有的文件，最后叠加
 - 其他文件只能出现在一处，重复会报错
 - 生成时根目录 `package.json` 的 `name` 会改成项目名
 
-| 层          | 内容                                                                    |
-| ----------- | ----------------------------------------------------------------------- |
-| `base`      | TS、Prettier、lefthook（@ruleo/lefthook-config）、`.gitignore`           |
-| `eslint`    | oxlint + ESLint 的依赖、脚本、`.oxlintrc.json`；`eslint.config.ts` 按框架写在模板里 |
-| `stylelint` | Stylelint 的依赖、脚本、`stylelint.config.ts`                           |
-| `depcheck`  | dependency-cruiser 的依赖、脚本；`.dependency-cruiser.ts` 按框架写在模板里 |
-| `vitest`    | Vitest + jsdom 的依赖和脚本                                             |
+| 层          | 内容                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| `base`      | TS、Prettier、lefthook（@ruleo/lefthook-config）、`.gitignore`、`pnpm-workspace.yaml`（依赖的供应链防护） |
+| `eslint`    | oxlint + ESLint 的依赖、脚本、`.oxlintrc.json`；`eslint.config.ts` 按框架写在模板里                      |
+| `stylelint` | Stylelint 的依赖、脚本、`stylelint.config.ts`                                                            |
+| `depcheck`  | dependency-cruiser 的依赖、脚本；`.dependency-cruiser.ts` 按框架写在模板里                               |
+| `vitest`    | Vitest + jsdom 的依赖和脚本                                                                              |
 
 质量工具由模板决定，不给使用者开关；按框架不同的配置文件放在模板目录里。
+
+每个模板目录里有给 AI agent 的 `AGENTS.md`（命令、分层、检查没过时怎么办）和只写一行 `@AGENTS.md` 的 `CLAUDE.md`。改了模板的脚本、分层或 hooks 行为，同步改 `AGENTS.md`。
 
 ## 调试模板
 

@@ -1,0 +1,13 @@
+# 单包项目也用这个文件写 pnpm 的设置（不需要 packages 字段）
+# 依赖的供应链防护：改这里会被 Git hooks 的 risky-paths 标记，agent 提交时需要人确认
+
+# 只安装发布满 1 天（单位：分钟）的版本：被投毒的版本通常在几小时内被发现并撤下
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@ruleo/*'
+# 依赖带安装脚本、又没有写进下面两个列表时，安装直接失败。新依赖需要运行脚本时，用 pnpm approve-builds 选择
+strictDepBuilds: true
+# 不运行安装脚本的包：lefthook 的脚本是 lefthook install，和 package.json 的 prepare 重复；core-js 的脚本只打印赞助信息
+ignoredBuiltDependencies:
+  - core-js
+  - lefthook
