@@ -7,7 +7,9 @@ minimumReleaseAgeExclude:
   - '@ruleo/*'
 # 依赖带安装脚本、又没有写进下面两个列表时，安装直接失败。新依赖需要运行脚本时，用 pnpm approve-builds 选择
 strictDepBuilds: true
-# 不运行安装脚本的包：lefthook 的脚本是 lefthook install，和 package.json 的 prepare 重复；core-js 的脚本只打印赞助信息
+# 不运行安装脚本的包：lefthook 的脚本是 lefthook install，和 package.json 的 prepare 重复；core-js 的脚本只打印赞助信息；
+# vue-demi（@tanstack/vue-query 的依赖）的脚本按装的 Vue 版本切换 lib/，包里默认就是 Vue 3 版本，不运行结果一样
 ignoredBuiltDependencies:
   - core-js
   - lefthook
+  - vue-demi

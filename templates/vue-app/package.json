@@ -7,6 +7,10 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm lint:style && pnpm depcheck && pnpm test"
   },
   "dependencies": {
+    "@ruleo/frame": "^0.0.0",
+    "@tanstack/vue-query": "^5.108.4",
+    "@tanstack/vue-query-devtools": "^6.4.7",
+    "es-toolkit": "^1.53.2",
     "pinia": "^4.1.0",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1"
