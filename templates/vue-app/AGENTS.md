@@ -14,13 +14,13 @@ Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在�
 `src/` 按层组织，依赖只能从上往下，类型引用（`import type`）也算，由 `pnpm depcheck` 检查：
 
 ```
-router → views → components → composables → stores → api → types / utils
+router → pages → components → composables → stores → api → types / utils
 ```
 
 | 目录           | 放什么                          | 注意                                            |
 | -------------- | ------------------------------- | ----------------------------------------------- |
-| `router/`      | 路由表                          |                                                 |
-| `views/`       | 页面，组合组件和逻辑            | 不同页面之间不能互相引用                        |
+| `router/`      | 创建路由（路由表自动生成）      | 不手写路由                                      |
+| `pages/`       | 页面，组合组件和逻辑            | 见下面的「页面和路由」                          |
 | `components/`  | 可复用组件，数据通过 props 传入 | **不能直接调用 api**，经过 composables 或 store |
 | `composables/` | 组合式函数，业务逻辑            | 服务端数据在这里用 TanStack Query 封装          |
 | `stores/`      | Pinia store                     | 可以调用 api                                    |
@@ -31,6 +31,29 @@ router → views → components → composables → stores → api → types / u
 `src/mocks/` 不属于任何一层：放 MSW 的接口 mock，业务代码不能引用它，它只能引用 api（DTO 类型）、types、utils。
 
 用到哪层再建哪个目录。depcheck 的报错写明了该把代码挪到哪一层，照着改，不要关规则。
+
+## 页面和路由
+
+路由按 `src/pages/` 的目录结构自动生成（vue-router 的约定式路由），不手写路由表：
+
+```
+src/pages/
+  index.vue              → /
+  users/
+    index.vue            → /users
+    [id].vue             → /users/:id
+    components/          不生成路由：users 下的页面拆出来的组件
+      UserTable.vue
+```
+
+- 不在 `components/` 里的 `.vue` 都是页面，**不能被其他文件 import**（`pnpm depcheck` 检查）。页面写复杂了就拆成组件，放进旁边的 `components/`，由页面的 `index.vue` 拼起来
+- 页面目录里只放 `.vue`：页面和它拆出来的组件。逻辑（包括只有一个页面用的）一律放 `src/composables/`，`@tanstack/vue-query` 也只能在那里用
+- 页面目录里的 `components/` 只给这组页面用，按 `pages/` 下的第一级目录分组（`users/` 下的子目录也能用 `users/components/`）；几组页面都要用的组件挪到 `src/components/`
+- `users.vue` 和 `users/` 同时存在时，`users.vue` 是父路由（这组页面共用的布局），子页面渲染在它的 `<RouterView />` 里，所以模板里必须有 `<RouterView />`（`pnpm lint` 检查）。只是 `/users` 这一个页面，就写成 `users/index.vue`
+- 路由名就是文件路径：`users/index.vue` 的路由名是 `'/users/'`（**结尾有斜杠**），`users/[id].vue` 是 `'/users/[id]'`。跳转写 `{ name: '/users/[id]', params: { id } }`，读参数写 `useRoute('/users/[id]')`，名字写错 `pnpm typecheck` 会报。全部路由名见 `src/route-map.d.ts`
+- `src/route-map.d.ts` 由 `pnpm dev` / `pnpm build` 生成，要提交，不要手改。新增、删除、改名页面后，先跑一次 `pnpm build`（或开着 `pnpm dev`）再跑 `pnpm verify`，否则 typecheck 会报找不到新的路由名
+- 路由的 meta（标题、权限、布局）在页面的 `<script setup>` 里用 `definePage({ meta: { ... } })` 写，不用 `<route>` 块
+- 动态参数、路由分组的文件名带方括号和圆括号（`[id].vue`、`(admin)/`），在 shell 里要加引号：`cat 'src/pages/users/[id].vue'`。不加引号时 zsh 把它当成通配符，报 `no matches found`，并不是文件不存在
 
 ## 接口数据怎么写
 
@@ -65,7 +88,7 @@ router → views → components → composables → stores → api → types / u
 - `.vue` 用 `<script setup lang="ts">`
 - 只用命名导出，`export default` 只在配置文件和 `.vue` 里出现
 - 用 `@/` 引用 `src/`，类型导入用 `import type`
-- 测试和源文件放在一起：`Xxx.vue` 旁边放 `Xxx.test.ts`（Vitest + Vue Test Utils）。用到 TanStack Query 的组件，测试里每个用例新建一个 `QueryClient`（`retry: false`），通过 `VueQueryPlugin` 装上
+- 测试和源文件放在一起：`Xxx.vue` 旁边放 `Xxx.test.ts`，页面 `index.vue` 旁边放 `index.test.ts`（Vitest + Vue Test Utils）。用到 TanStack Query 的组件，测试里每个用例新建一个 `QueryClient`（`retry: false`），通过 `VueQueryPlugin` 装上
 
 ## 检查没过时
 

@@ -1,6 +1,7 @@
 <!--
-  起始页：脚本、模板、样式都在这一个文件里（另有同名的 .test.ts），不依赖其他文件。
-  开始写自己的页面时，删掉 WelcomeView.vue 和 WelcomeView.test.ts，再把 src/router/index.ts 里的路由改成你的页面。
+  起始页（路由 /）：脚本、模板、样式都在这一个文件里（另有同名的 .test.ts），不依赖其他文件。
+  路由按 src/pages/ 的目录结构自动生成，这个文件就是首页：开始写自己的首页时直接改写它和 index.test.ts，
+  其他页面在 src/pages/ 下按访问路径新建（见 AGENTS.md「页面和路由」）。
 -->
 
 <script setup lang="ts">
@@ -33,7 +34,7 @@ const count = ref(0)
       </div>
 
       <h1 class="title">开始开发</h1>
-      <p class="hint">编辑 <code>src/views/WelcomeView.vue</code> 并保存，页面会立即更新</p>
+      <p class="hint">编辑 <code>src/pages/index.vue</code> 并保存，页面会立即更新</p>
       <button type="button" class="counter" @click="count += 1">点击次数 {{ count }}</button>
     </main>
 

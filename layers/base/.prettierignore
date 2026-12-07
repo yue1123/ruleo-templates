@@ -1,2 +1,3 @@
 pnpm-lock.yaml
 src/environment.d.ts
+src/route-map.d.ts

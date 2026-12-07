@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils'
 
-import WelcomeView from './WelcomeView.vue'
+import HomePage from './index.vue'
 
-describe('WelcomeView', () => {
+describe('起始页', () => {
   it('点击按钮后计数加一', async () => {
-    const wrapper = mount(WelcomeView)
+    const wrapper = mount(HomePage)
     await wrapper.get('button').trigger('click')
     expect(wrapper.get('button').text()).toBe('点击次数 1')
   })
