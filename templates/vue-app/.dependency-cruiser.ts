@@ -3,4 +3,8 @@
 
 import { defineConfig } from '@ruleo/depcruise-config'
 
-export default defineConfig({ framework: 'vue' })
+export default defineConfig({
+  framework: 'vue',
+  // 请求层是本地包 packages/http：请求库（ky 等）只能在包里用，应用里只有 api 层能引用这个包
+  httpPackage: 'packages/http',
+})

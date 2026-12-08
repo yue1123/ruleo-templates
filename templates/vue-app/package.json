@@ -3,7 +3,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "typecheck": "vue-tsc -p tsconfig.json && tsc -p tsconfig.node.json && pnpm -r --if-present typecheck",
     "verify": "pnpm typecheck && pnpm lint && pnpm lint:style && pnpm depcheck && pnpm test"
   },
   "dependencies": {

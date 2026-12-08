@@ -2,9 +2,11 @@
 
 Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在开发和测试时由 MSW 模拟。质量工具的规则都在 `@ruleo/*` 共享包里，本项目的配置文件只写项目自己的信息。
 
+根目录就是应用；`packages/` 下是项目自己的本地包（pnpm workspace），现在只有请求层 `packages/http`（包名 `@local/http`）。
+
 ## 命令
 
-- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、test
+- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、test。都在根目录跑，覆盖 `packages/` 下的包
 - `pnpm lint:fix`：自动修复（import 排序等），先跑它再手动改剩下的
 - `pnpm dev` / `pnpm build`：开发服务器 / 构建
 - 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm test`
@@ -17,16 +19,16 @@ Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在�
 router → pages → components → composables → stores → api → types / utils
 ```
 
-| 目录           | 放什么                          | 注意                                            |
-| -------------- | ------------------------------- | ----------------------------------------------- |
-| `router/`      | 创建路由（路由表自动生成）      | 不手写路由                                      |
-| `pages/`       | 页面，组合组件和逻辑            | 见下面的「页面和路由」                          |
-| `components/`  | 可复用组件，数据通过 props 传入 | **不能直接调用 api**，经过 composables 或 store |
-| `composables/` | 组合式函数，业务逻辑            | 服务端数据在这里用 TanStack Query 封装          |
-| `stores/`      | Pinia store                     | 可以调用 api                                    |
-| `api/`         | 请求函数，DTO → 领域模型的转换  | 只能引用 types、utils                           |
-| `types/`       | 领域模型类型                    | 不引用任何层                                    |
-| `utils/`       | 纯函数                          | 只能引用 types                                  |
+| 目录           | 放什么                          | 注意                                                  |
+| -------------- | ------------------------------- | ----------------------------------------------------- |
+| `router/`      | 创建路由（路由表自动生成）      | 不手写路由                                            |
+| `pages/`       | 页面，组合组件和逻辑            | 见下面的「页面和路由」                                |
+| `components/`  | 可复用组件，数据通过 props 传入 | **不能直接调用 api**，经过 composables 或 store       |
+| `composables/` | 组合式函数，业务逻辑            | 服务端数据在这里用 TanStack Query 封装                |
+| `stores/`      | Pinia store                     | 可以调用 api                                          |
+| `api/`         | 请求函数，DTO → 领域模型的转换  | 只能引用 types、utils；请求用 `api/http.ts` 的 `http` |
+| `types/`       | 领域模型类型                    | 不引用任何层                                          |
+| `utils/`       | 纯函数                          | 只能引用 types                                        |
 
 `src/mocks/` 不属于任何一层：放 MSW 的接口 mock，业务代码不能引用它，它只能引用 api（DTO 类型）、types、utils。
 
@@ -69,6 +71,28 @@ src/pages/
 - 测试里没写 mock 的请求直接失败，不会打到真实接口
 - 开发时页面右下角的按钮打开 TanStack Query 的开发工具，能看到每个查询的缓存和状态
 
+## 发请求
+
+请求层是本地包 `packages/http`（基于 ky），本项目的实例在 `src/api/http.ts`。接口函数写在 `api/` 里，用这个实例，写法和 ky 一样：
+
+```ts
+// src/api/users.ts
+import { http } from '@/api/http'
+
+export async function fetchUsers(signal?: AbortSignal): Promise<User[]> {
+  const users = await http.get('users', { signal }).json<UserDto[]>()
+  return users.map(toUser)
+}
+```
+
+- 地址不写 `/api` 前缀（实例已经加上）；`queryFn` 收到的 `signal` 传给请求，查询不再需要时请求会被取消
+- **只用 `http` 实例发请求**：不要直接用 ky、`fetch`、`XMLHttpRequest`，也不要装 axios 等第二个请求库。`@local/http` 只能在 `api/` 里引用，ky 只能在 `packages/http` 里引用（`pnpm depcheck` 检查）
+- 失败时抛 `RequestError`，用 `error.kind` 判断：`network`（连不上）、`timeout`（超时，默认 15 秒）、`aborted`（被取消，不算失败）、`http`（非 2xx，看 `error.status`）、`business`（后端表示业务失败，看 `error.code`）、`parse`（响应不是约定的格式）。`isRequestError` 从 `@/api/http` 引入
+- 重试只由 TanStack Query 负责（`main.ts` 的默认值：查询只重试 network 和 5xx，最多 2 次；修改不重试），不要在请求里自己重试
+- 查询和修改失败时 `main.ts` 会统一提示错误；要自己处理错误、不想要提示时写 `meta: { silent: true }`
+- 本项目的配置（地址前缀、后端统一的 `{ code, message, data }` 怎么解包、错误上报）写在 `src/api/http.ts`；token 和 401 之后做什么要用 store、router，在 `main.ts` 用 `setHttpHandlers` 注入
+- `packages/http` 可以改，但**只放机制**（超时、错误分类、重试判断这类和具体项目无关的东西），改了在包里补测试（`packages/http/src/*.test.ts`，用 MSW）。地址、响应格式、提示文案这些项目相关的内容写在 `src/api/http.ts`
+
 ## 动画
 
 - 普通的界面动画（显示隐藏、展开收起、hover）用 CSS transition、Vue 的 `<Transition>` 或 `element.animate()`，浏览器能在主线程之外执行，不要写逐帧的 JS
@@ -103,4 +127,5 @@ src/pages/
 - 只用 pnpm
 - `pnpm-workspace.yaml` 设置了只安装发布满 1 天的版本：刚发布的版本装不上是预期的，不要调低这个设置
 - 新依赖带安装脚本时 `pnpm install` 会失败：告诉用户是哪个包，由用户决定是否运行 `pnpm approve-builds`
-- 工具函数库只用 es-toolkit，请求、缓存只用 TanStack Query，接口 mock 只用 MSW，逐帧执行只用 `@ruleo/frame`：不要引入做同样事情的第二个库
+- 工具函数库只用 es-toolkit，发请求只用 `@/api/http` 的实例，请求缓存只用 TanStack Query，接口 mock 只用 MSW，逐帧执行只用 `@ruleo/frame`：不要引入做同样事情的第二个库
+- 依赖装在用到它的包里：应用的依赖在根目录 `pnpm add`，`packages/http` 的依赖用 `pnpm --filter @local/http add`。检查工具（TypeScript、Vitest、ESLint）和 MSW 只装在根目录，各包共用

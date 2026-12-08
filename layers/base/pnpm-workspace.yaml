@@ -1,4 +1,7 @@
-# 单包项目也用这个文件写 pnpm 的设置（不需要 packages 字段）
+# 根目录是应用本身；packages/ 下是项目自己的本地包（如请求层 packages/http），应用用 workspace:* 引用它们
+packages:
+  - 'packages/*'
+
 # 依赖的供应链防护：改这里会被 Git hooks 的 risky-paths 标记，agent 提交时需要人确认
 
 # Node 版本不满足 package.json 或任一依赖的 engines.node 时，安装直接失败（默认只是警告，装完运行时才出各种奇怪的错）

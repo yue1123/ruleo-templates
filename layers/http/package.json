@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@local/http": "workspace:*"
+  }
+}

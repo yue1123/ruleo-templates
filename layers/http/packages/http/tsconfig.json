@@ -1,0 +1,8 @@
+{
+  "extends": "@ruleo/ts-config/base.json",
+  "compilerOptions": {
+    // 源码在浏览器里运行（fetch、Request、Response 来自 DOM 类型）；测试用 msw/node，要 Node 的类型
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

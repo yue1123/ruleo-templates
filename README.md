@@ -19,12 +19,13 @@ templates/<模板>/     这个模板独有的文件，最后叠加
 
 | 层          | 内容                                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `base`      | TS、Prettier、lefthook（@ruleo/lefthook-config）和它扫描密钥用的 secretlint（14 起自带规则集，不装 preset 包）、`.gitignore`、`.nvmrc`（Node 24，fnm / nvm 按它切换）、`pnpm-workspace.yaml`（Node 版本检查、依赖的供应链防护） |
+| `base`      | TS、Prettier、lefthook（@ruleo/lefthook-config）和它扫描密钥用的 secretlint（14 起自带规则集，不装 preset 包）、`.gitignore`、`.nvmrc`（Node 24，fnm / nvm 按它切换）、`pnpm-workspace.yaml`（`packages/*`、Node 版本检查、依赖的供应链防护） |
 | `eslint`    | oxlint + ESLint 的依赖、脚本、`.oxlintrc.json`；`eslint.config.ts` 按框架写在模板里                      |
 | `stylelint` | Stylelint 的依赖、脚本、`stylelint.config.ts`                                                            |
 | `depcheck`  | dependency-cruiser 的依赖、脚本；`.dependency-cruiser.ts` 按框架写在模板里                               |
-| `vitest`    | Vitest + jsdom 的依赖和脚本；`src/test-setup.ts` 由各模板自己写（要不要启动 MSW 因模板而异）             |
+| `vitest`    | Vitest + jsdom 的依赖和脚本（`test` 末尾用 `pnpm -r` 跑 `packages/` 下各包的测试）；`src/test-setup.ts` 由各模板自己写（要不要启动 MSW 因模板而异） |
 | `msw`       | MSW 的依赖、`src/mocks/`（handlers + 开发用的 worker + 测试用的 server）、`.env` 里的 `VITE_ENABLE_MOCK` |
+| `http`      | 请求层：本地包 `packages/http`（`@local/http`，基于 ky，只放机制，带测试）、应用对它的 `workspace:*` 依赖、`src/api/http.ts`（本项目的请求实例）。用它的模板要在 `.dependency-cruiser.ts` 写 `httpPackage: 'packages/http'`、在入口配置 QueryClient |
 
 质量工具由模板决定，不给使用者开关；按框架不同的配置文件放在模板目录里。
 
