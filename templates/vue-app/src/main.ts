@@ -54,10 +54,18 @@ const queryClient = new QueryClient({
   },
 })
 
+// 几个请求同时收到 401 时只处理第一个：已经处理过就跳过，下一次页面跳转完成后再重新处理
+const unauthorized = { isHandled: false }
+router.afterEach(() => {
+  unauthorized.isHandled = false
+})
+
 // 请求层要用 store、router 的部分在这里注入（api 层不能引用它们）
 setHttpHandlers({
   onUnauthorized: () => {
-    // TODO: 有登录页后跳转过去并带上当前地址，如
+    if (unauthorized.isHandled) return
+    unauthorized.isHandled = true
+    // TODO: 有登录页后跳转过去并带上当前地址（已经在登录页时不要再跳），如
     // void router.replace({ name: '/login', query: { redirect: router.currentRoute.value.fullPath } })
     showError('登录已失效，请重新登录')
   },
