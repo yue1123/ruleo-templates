@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "vitest run && pnpm -r --if-present test"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

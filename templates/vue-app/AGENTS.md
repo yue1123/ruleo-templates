@@ -6,10 +6,10 @@ Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在�
 
 ## 命令
 
-- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、test。都在根目录跑，覆盖 `packages/` 下的包
+- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、test，覆盖 `packages/` 下的包
 - `pnpm lint:fix`：自动修复（import 排序等），先跑它再手动改剩下的
 - `pnpm dev` / `pnpm build`：开发服务器 / 构建
-- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm test`
+- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm test`。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
 
 ## 代码放在哪
 
