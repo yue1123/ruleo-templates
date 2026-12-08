@@ -1,4 +1,10 @@
 {
   "extends": "@ruleo/ts-config/node.json",
-  "include": ["vite.config.ts", "eslint.config.ts", "stylelint.config.ts", ".dependency-cruiser.ts"]
+  "include": [
+    "vite.config.ts",
+    "eslint.config.ts",
+    "stylelint.config.ts",
+    ".dependency-cruiser.ts",
+    "knip.config.ts"
+  ]
 }

@@ -4,7 +4,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "verify": "pnpm -r --include-workspace-root typecheck && pnpm lint && pnpm lint:style && pnpm depcheck && pnpm -r --include-workspace-root test"
+    "verify": "pnpm -r --include-workspace-root typecheck && pnpm lint && pnpm lint:style && pnpm depcheck && pnpm knip && pnpm -r --include-workspace-root test"
   },
   "dependencies": {
     "@ruleo/frame": "^0.0.0",

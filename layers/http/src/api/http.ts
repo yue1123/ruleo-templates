@@ -12,6 +12,10 @@ import type { RequestError } from '@local/http'
 
 import { createHttp } from '@local/http'
 
+/**
+ * 给业务代码判断请求错误用。`@public`：模板预留的出口，还没用到时 Knip 也不报未使用
+ * @public
+ */
 export type { RequestError, RequestErrorKind } from '@local/http'
 export { shouldRetry, isRequestError } from '@local/http'
 
@@ -29,6 +33,10 @@ export function setHttpHandlers(next: HttpHandlers): void {
   Object.assign(handlers, next)
 }
 
+/**
+ * api/ 里的接口函数都用它发请求。`@public`：模板预留的出口，还没用到时 Knip 也不报未使用
+ * @public
+ */
 export const http = createHttp({
   // 接口地址都以 /api 开头：开发时由 MSW 模拟（src/mocks/handlers.ts 里写 '/api/xxx'），
   // 接真实后端时在 vite.config.ts 的 server.proxy 里把 /api 转发过去

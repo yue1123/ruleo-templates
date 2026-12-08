@@ -6,10 +6,10 @@ Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在�
 
 ## 命令
 
-- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、test，覆盖 `packages/` 下的包
+- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、knip、test，覆盖 `packages/` 下的包
 - `pnpm lint:fix`：自动修复（import 排序等），先跑它再手动改剩下的
 - `pnpm dev` / `pnpm build`：开发服务器 / 构建
-- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm test`。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
+- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm knip`（没人用的文件、导出和依赖，一次检查所有包）、`pnpm test`。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
 
 ## 代码放在哪
 
@@ -116,7 +116,8 @@ export async function fetchUsers(signal?: AbortSignal): Promise<User[]> {
 
 ## 检查没过时
 
-- 修代码，不要放宽检查：不改 lint / tsconfig / 依赖检查的配置，不加 `eslint-disable`（确实需要时必须点名规则并写原因）
+- 修代码，不要放宽检查：不改 lint / tsconfig / 依赖检查 / Knip 的配置，不加 `eslint-disable`（确实需要时必须点名规则并写原因）
+- `pnpm knip` 报没人用的文件、导出或依赖：删掉它们；只在同一文件里用到的导出，去掉 `export`。不要为了通过检查在 `knip.config.ts` 里加忽略，也不要给导出加 JSDoc 的 `@public`（Knip 不报带它的导出，只有 `src/api/http.ts` 里模板预留的出口用它）
 - Git hooks 失败时按输出的第一行修改，**不要用 `--no-verify` 或 `LEFTHOOK=0` 跳过**
 - 提交被 `risky-paths` 拦下（改了关键配置）：先尝试去掉这些改动；确实需要的，停下来把清单和理由告诉用户，由用户运行 `approve`，**不要自己运行**
 - 提交信息用 Conventional Commits（`feat:` / `fix:` / `docs:` …）

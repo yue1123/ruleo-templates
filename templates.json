@@ -3,7 +3,7 @@
   "templates": {
     "vue-app": {
       "description": "Vue 应用（Vite + Vue Router + Pinia + TanStack Query）",
-      "layers": ["base", "eslint", "stylelint", "depcheck", "vitest", "msw", "http"]
+      "layers": ["base", "eslint", "stylelint", "depcheck", "knip", "vitest", "msw", "http"]
     }
   }
 }
