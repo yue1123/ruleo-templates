@@ -169,6 +169,23 @@ describe('401 和错误上报', () => {
     await failure(aborted)
     expect(onError.mock.calls.map(([error]) => error.kind)).toEqual(['network', 'parse'])
   })
+
+  it('回调自己抛错时，请求照常抛 RequestError，回调的错误只输出到控制台', async () => {
+    server.use(
+      http.get(`${API}/api/me`, () => new HttpResponse(undefined, { status: 401 })),
+      http.get(`${API}/api/text`, () => HttpResponse.text('oops')),
+    )
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broken = () => {
+      throw new TypeError('监控还没初始化')
+    }
+    const api = client({ onError: broken, onUnauthorized: broken })
+    // 经过 ky 的 beforeError 的失败，和 parseJson 里自己处理的失败
+    expect(await failure(api.get('me').json())).toMatchObject({ kind: 'http', status: 401 })
+    expect(await failure(api.get('text').json())).toMatchObject({ kind: 'parse' })
+    expect(consoleError).toHaveBeenCalledTimes(3)
+    consoleError.mockRestore()
+  })
 })
 
 describe('unwrap：解包后端统一的响应格式', () => {

@@ -31,10 +31,20 @@ export interface HttpOptions extends Omit<Options, 'retry' | 'parseJson'> {
 export function createHttp(options: HttpOptions = {}): KyInstance {
   const { hooks, unwrap, onError, getToken, onUnauthorized, ...kyOptions } = options
 
+  /** 调用应用注入的回调：回调自己出错时只输出到控制台，不能顶替请求的错误（否则 kind、重试判断都失效） */
+  function notify(callback: ((error: RequestError) => void) | undefined, error: RequestError) {
+    try {
+      callback?.(error)
+    } catch (callbackError) {
+      // eslint-disable-next-line no-console -- 回调出错不影响请求的结果，只留一条记录
+      console.error('请求层的回调出错了', callbackError)
+    }
+  }
+
   /** 所有失败都经过这里：401 回调、上报 */
   function fail(error: RequestError): RequestError {
-    if (error.kind === 'http' && error.status === 401) onUnauthorized?.(error)
-    if (error.kind !== 'aborted') onError?.(error)
+    if (error.kind === 'http' && error.status === 401) notify(onUnauthorized, error)
+    if (error.kind !== 'aborted') notify(onError, error)
     return error
   }
 
