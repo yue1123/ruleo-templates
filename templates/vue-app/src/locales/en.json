@@ -1,0 +1,16 @@
+{
+  "home": {
+    "title": "Start building",
+    "hint": "Edit {file} and save, the page updates right away",
+    "counter": "Clicked {count} times",
+    "links": "Related links",
+    "docs": {
+      "title": "Team docs",
+      "text": "Team conventions, tool usage and FAQ"
+    },
+    "repository": {
+      "title": "GitLab repository",
+      "text": "Source of the templates and shared configs; file issues and ideas here"
+    }
+  }
+}

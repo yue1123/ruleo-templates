@@ -10,5 +10,15 @@
   "stylelint.validate": ["css", "scss", "vue"],
   "typescript.tsdk": "node_modules/typescript/lib",
   "js/ts.tsdk.path": "node_modules/typescript/lib",
-  "js/ts.tsdk.promptToUseWorkspaceVersion": true
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "pnpm-*.yaml, .nvmrc",
+    "eslint.config.*": ".oxlintrc.json, stylelint.config.*, .prettier*, knip.config.*, .dependency-cruiser.*, x18n.config.*",
+    ".gitignore": "lefthook.yml",
+    "tsconfig.json": "tsconfig.*.json",
+    ".env": ".env.*",
+    "AGENTS.md": "CLAUDE.md"
+  }
 }

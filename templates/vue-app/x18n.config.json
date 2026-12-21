@@ -1,0 +1,6 @@
+{
+  "$schema": "https://x18n.dev/schema/config.json",
+  "sourceLocale": "zh",
+  "presets": ["vue-i18n"],
+  "resources": [{ "pattern": "src/locales/{locale}.json" }]
+}

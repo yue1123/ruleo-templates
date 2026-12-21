@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { QueryCache, QueryClient, MutationCache, VueQueryPlugin } from '@tanstack/vue-query'
 
+import { i18n } from '@/locales'
 import { router } from '@/router'
 import { shouldRetry, isRequestError, setHttpHandlers } from '@/api/http'
 
@@ -72,4 +73,9 @@ setHttpHandlers({
 })
 
 await enableMocking()
-createApp(App).use(createPinia()).use(VueQueryPlugin, { queryClient }).use(router).mount('#app')
+createApp(App)
+  .use(createPinia())
+  .use(VueQueryPlugin, { queryClient })
+  .use(router)
+  .use(i18n)
+  .mount('#app')

@@ -9,7 +9,7 @@ const config: KnipConfig = {
     // 根目录的应用；packages/ 下的本地包按默认规则检查（package.json 的入口、测试文件），不用另外配置
     '.': {
       entry: [
-        // @ruleo/vite-config 的 testing() 默认把它加进 Vitest 的 setupFiles，Knip 读不到插件运行时补的配置
+        // @ruleo/vite-config 的 conventions()（testing 选项）默认把它加进 Vitest 的 setupFiles，Knip 读不到插件运行时补的配置
         'src/test-setup.ts',
       ],
       // @ruleo/stylelint-config 把预设和插件解析成它自己 node_modules 里的路径，Knip 执行配置后会当成本项目引用了这些包；

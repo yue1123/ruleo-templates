@@ -1,11 +1,14 @@
 <!--
-  起始页（路由 /）：脚本、模板、样式都在这一个文件里（另有同名的 .test.ts），不依赖其他文件。
+  起始页（路由 /）：脚本、模板、样式都在这一个文件里（另有同名的 .test.ts），文案在 src/locales/ 的 home 下。
   路由按 src/pages/ 的目录结构自动生成，这个文件就是首页：开始写自己的首页时直接改写它和 index.test.ts，
   其他页面在 src/pages/ 下按访问路径新建（见 AGENTS.md「页面和路由」）。
 -->
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { I18nT, useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // TODO: 团队文档站和 GitLab 仓库的地址确定后填在这里
 const LINKS = {
@@ -33,19 +36,24 @@ const count = ref(0)
         </div>
       </div>
 
-      <h1 class="title">开始开发</h1>
-      <p class="hint">编辑 <code>src/pages/index.vue</code> 并保存，页面会立即更新</p>
-      <button type="button" class="counter" @click="count += 1">点击次数 {{ count }}</button>
+      <h1 class="title">{{ t('home.title') }}</h1>
+      <!-- 文案里夹着标签时用 I18nT：{file} 换成下面的插槽。scope="global"：文案都在全局的 src/locales/ 里 -->
+      <I18nT keypath="home.hint" tag="p" class="hint" scope="global">
+        <template #file><code>src/pages/index.vue</code></template>
+      </I18nT>
+      <button type="button" class="counter" @click="count += 1">
+        {{ t('home.counter', { count }) }}
+      </button>
     </main>
 
-    <nav class="cards" aria-label="相关链接">
+    <nav class="cards" :aria-label="t('home.links')">
       <a class="card" :href="LINKS.docs" target="_blank" rel="noopener noreferrer">
         <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" />
           <path d="M4 21V5M8 7h6M8 11h6" />
         </svg>
-        <span class="card-title">团队文档</span>
-        <span class="card-text">团队规范、工具用法和常见问题</span>
+        <span class="card-title">{{ t('home.docs.title') }}</span>
+        <span class="card-text">{{ t('home.docs.text') }}</span>
       </a>
       <a class="card" :href="LINKS.repository" target="_blank" rel="noopener noreferrer">
         <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -54,8 +62,8 @@ const count = ref(0)
           <circle cx="18" cy="8" r="2" />
           <path d="M6 8v8M18 10c0 4-6 3-11 6" />
         </svg>
-        <span class="card-title">GitLab 仓库</span>
-        <span class="card-text">模板和共享配置的源码，问题和建议也提在这里</span>
+        <span class="card-title">{{ t('home.repository.title') }}</span>
+        <span class="card-text">{{ t('home.repository.text') }}</span>
       </a>
     </nav>
   </div>

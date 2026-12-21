@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "i18n": "x18n check"
+  },
+  "devDependencies": {
+    "@x18n/cli": "^0.3.0"
+  }
+}

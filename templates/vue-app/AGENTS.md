@@ -1,15 +1,15 @@
 # AGENTS.md
 
-Vue 3 + Vite + Vue Router + Pinia + TanStack Query 的单页应用，接口在开发和测试时由 MSW 模拟。质量工具的规则都在 `@ruleo/*` 共享包里，本项目的配置文件只写项目自己的信息。
+Vue 3 + Vite + Vue Router + Pinia + TanStack Query + vue-i18n 的单页应用，接口在开发和测试时由 MSW 模拟。质量工具的规则都在 `@ruleo/*` 共享包里，本项目的配置文件只写项目自己的信息。
 
 根目录就是应用；`packages/` 下是项目自己的本地包（pnpm workspace），现在只有请求层 `packages/http`（包名 `@local/http`）。
 
 ## 命令
 
-- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、knip、test，覆盖 `packages/` 下的包
+- `pnpm verify`：**改完代码必须跑**，依次执行 typecheck、lint、lint:style、depcheck、knip、i18n、test，覆盖 `packages/` 下的包
 - `pnpm lint:fix`：自动修复（import 排序等），先跑它再手动改剩下的
 - `pnpm dev` / `pnpm build`：开发服务器 / 构建
-- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm knip`（没人用的文件、导出和依赖，一次检查所有包）、`pnpm test`。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
+- 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm knip`（没人用的文件、导出和依赖，一次检查所有包）、`pnpm i18n`（界面文案：缺的、没人用的、占位符写坏的 key）、`pnpm test`。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
 
 ## 代码放在哪
 
@@ -93,6 +93,47 @@ export async function fetchUsers(signal?: AbortSignal): Promise<User[]> {
 - 本项目的配置（地址前缀、后端统一的 `{ code, message, data }` 怎么解包、错误上报）写在 `src/api/http.ts`；token 和 401 之后做什么要用 store、router，在 `main.ts` 用 `setHttpHandlers` 注入
 - `packages/http` 可以改，但**只放机制**（超时、错误分类、重试判断这类和具体项目无关的东西），改了在包里补测试（`packages/http/src/*.test.ts`，用 MSW）。地址、响应格式、提示文案这些项目相关的内容写在 `src/api/http.ts`
 
+## 界面文案
+
+界面上的文字都写成 key，不直接写在模板里。文案在 `src/locales/<语言>.json`（嵌套的 JSON），以中文 `zh.json` 为准，其他语言和它对齐；`src/locales/index.ts` 是 vue-i18n 的实例，`main.ts` 装上了它。
+
+```vue
+<script setup lang="ts">
+import { I18nT, useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+</script>
+
+<template>
+  <h1>{{ t('users.title') }}</h1>
+  <p>{{ t('users.count', { count }) }}</p>
+  <!-- 文案里夹着标签：{link} 换成插槽 -->
+  <I18nT keypath="users.hint" tag="p" scope="global">
+    <template #link>
+      <a href="/help">{{ t('users.help') }}</a>
+    </template>
+  </I18nT>
+</template>
+```
+
+**不要手改语言文件**，用 x18n 的命令（`pnpm exec x18n <命令>`；全局装了 ruleo 时 `ruleo i18n <命令>` 一样）。它们保持文件的格式、顺序和缩进，并检查占位符：
+
+| 要做什么                     | 命令                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| 用之前先找有没有同样的文案   | `pnpm exec x18n search "保存" --json`，找到意思相同的就复用它的 key                        |
+| 看一个 key 在各语言的值      | `pnpm exec x18n get users.title --json`                                                    |
+| 加一条（写进 zh.json）       | `pnpm exec x18n set users.title --value "用户列表" --json`                                 |
+| 给别的语言写值               | `pnpm exec x18n set users.title --locale en --value "Users" --json`，几条一起用 `apply`    |
+| 改名（语言文件和代码一起改） | `pnpm exec x18n rename users.title users.heading --dry-run --json`，看过再去掉 `--dry-run` |
+| 删掉没人用的                 | `pnpm exec x18n delete --unused --dry-run --json`，把清单给用户看过再执行                  |
+| 哪些语言还缺                 | `pnpm exec x18n keys --missing en --json`                                                  |
+
+- key 按页面或功能分组：`home.title`、`users.table.empty`。几个页面共用的放 `common.*`
+- 占位符写成 `{name}`，翻译时保留源文案里的每一个占位符；文案里要写 `@`、`{`、`}`、`|` 时写成 `{'@'}` 这样的字面量
+- 用 `useI18n()` 的 `t`；`I18nT` 要从 `vue-i18n` 引入（没有全局注册，`pnpm lint` 会报没定义的组件），并写 `scope="global"`（不写时控制台警告找不到父级作用域）
+- 测试里挂载用到文案的组件，要装上 i18n：`mount(Xxx, { global: { plugins: [i18n] } })`，`i18n` 从 `@/locales` 引入
+- `pnpm i18n` 报错（代码用了不存在的 key、占位符和源文案不一致）时修代码或文案，不要改 `x18n.config.json` 放宽检查；警告（没人用的 key、别的语言还没翻译）不让检查失败，但要清理
+
 ## 动画
 
 - 普通的界面动画（显示隐藏、展开收起、hover）用 CSS transition、Vue 的 `<Transition>` 或 `element.animate()`，浏览器能在主线程之外执行，不要写逐帧的 JS
@@ -112,7 +153,7 @@ export async function fetchUsers(signal?: AbortSignal): Promise<User[]> {
 - `.vue` 用 `<script setup lang="ts">`
 - 只用命名导出，`export default` 只在配置文件和 `.vue` 里出现
 - 用 `@/` 引用 `src/`，类型导入用 `import type`
-- 测试和源文件放在一起：`Xxx.vue` 旁边放 `Xxx.test.ts`，页面 `index.vue` 旁边放 `index.test.ts`（Vitest + Vue Test Utils）。用到 TanStack Query 的组件，测试里每个用例新建一个 `QueryClient`（`retry: false`），通过 `VueQueryPlugin` 装上
+- 测试和源文件放在一起：`Xxx.vue` 旁边放 `Xxx.test.ts`，页面 `index.vue` 旁边放 `index.test.ts`（Vitest + Vue Test Utils）。测试的默认配置来自 `vite.config.ts` 里 `conventions()` 的 `testing` 选项，要改测试配置就写在 `vite.config.ts` 的 `test` 字段，不要另建 `vitest.config.ts`。用到 TanStack Query 的组件，测试里每个用例新建一个 `QueryClient`（`retry: false`），通过 `VueQueryPlugin` 装上
 
 ## 检查没过时
 
@@ -128,5 +169,5 @@ export async function fetchUsers(signal?: AbortSignal): Promise<User[]> {
 - 只用 pnpm
 - `pnpm-workspace.yaml` 设置了只安装发布满 1 天的版本：刚发布的版本装不上是预期的，不要调低这个设置
 - 新依赖带安装脚本时 `pnpm install` 会失败：告诉用户是哪个包，由用户决定是否运行 `pnpm approve-builds`
-- 工具函数库只用 es-toolkit，发请求只用 `@/api/http` 的实例，请求缓存只用 TanStack Query，接口 mock 只用 MSW，逐帧执行只用 `@ruleo/frame`：不要引入做同样事情的第二个库
+- 界面文案只用 vue-i18n，工具函数库只用 es-toolkit，发请求只用 `@/api/http` 的实例，请求缓存只用 TanStack Query，接口 mock 只用 MSW，逐帧执行只用 `@ruleo/frame`：不要引入做同样事情的第二个库
 - 依赖装在用到它的包里：应用的依赖在根目录 `pnpm add`，`packages/http` 的依赖用 `pnpm --filter @local/http add`。检查工具（TypeScript、Vitest、ESLint）和 MSW 只装在根目录，各包共用

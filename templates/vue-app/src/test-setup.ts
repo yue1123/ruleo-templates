@@ -1,4 +1,4 @@
-// 由 @ruleo/vite-config 的 testing() 默认加载：DOM 断言 + 测试期间用 MSW 模拟接口
+// 由 @ruleo/vite-config 的 conventions()（testing 选项）默认加载：DOM 断言 + 测试期间用 MSW 模拟接口
 
 import '@testing-library/jest-dom/vitest'
 
