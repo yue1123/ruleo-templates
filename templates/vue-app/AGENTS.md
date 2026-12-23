@@ -162,6 +162,7 @@ const { t } = useI18n()
 - Git hooks 失败时按输出的第一行修改，**不要用 `--no-verify` 或 `LEFTHOOK=0` 跳过**
 - 提交被 `risky-paths` 拦下（改了关键配置）：先尝试去掉这些改动；确实需要的，停下来把清单和理由告诉用户，由用户运行 `approve`，**不要自己运行**
 - 提交信息用 Conventional Commits（`feat:` / `fix:` / `docs:` …）
+- 提交历史保持一条直线：同步主分支用 `git fetch origin && git rebase origin/main`，**不要 `git merge`**；分支里有合并提交时，推送会被 `linear-history` 拦下，照同样的命令 rebase。rebase 之后要强推的，先告诉用户，用 `--force-with-lease`，不用 `--force`
 
 ## 依赖
 

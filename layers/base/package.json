@@ -8,7 +8,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26"
   },
   "scripts": {
-    "prepare": "lefthook install",
+    "prepare": "lefthook install && git config pull.rebase true",
     "format": "prettier --write ."
   },
   "devDependencies": {
