@@ -67,7 +67,7 @@ setHttpHandlers({
     if (unauthorized.isHandled) return
     unauthorized.isHandled = true
     // TODO: 有登录页后跳转过去并带上当前地址（已经在登录页时不要再跳），如
-    // void router.replace({ name: '/login', query: { redirect: router.currentRoute.value.fullPath } })
+    // void router.replace({ name: 'Login', query: { redirect: router.currentRoute.value.fullPath } })
     showError('登录已失效，请重新登录')
   },
 })

@@ -52,7 +52,7 @@ src/pages/
 - 页面目录里只放 `.vue`：页面和它拆出来的组件。逻辑（包括只有一个页面用的）一律放 `src/composables/`，`@tanstack/vue-query` 也只能在那里用
 - 页面目录里的 `components/` 只给这组页面用，按 `pages/` 下的第一级目录分组（`users/` 下的子目录也能用 `users/components/`）；几组页面都要用的组件挪到 `src/components/`
 - `users.vue` 和 `users/` 同时存在时，`users.vue` 是父路由（这组页面共用的布局），子页面渲染在它的 `<RouterView />` 里，所以模板里必须有 `<RouterView />`（`pnpm lint` 检查）。只是 `/users` 这一个页面，就写成 `users/index.vue`
-- 路由名就是文件路径：`users/index.vue` 的路由名是 `'/users/'`（**结尾有斜杠**），`users/[id].vue` 是 `'/users/[id]'`。跳转写 `{ name: '/users/[id]', params: { id } }`，读参数写 `useRoute('/users/[id]')`，名字写错 `pnpm typecheck` 会报。全部路由名见 `src/route-map.d.ts`
+- 路由名是文件路径的大驼峰写法：`index.vue` 是 `Root`，`users/index.vue` 是 `Users`，`users/[id].vue` 是 `UsersId`。跳转写 `{ name: 'UsersId', params: { id } }`，读参数写 `useRoute('UsersId')`，名字写错 `pnpm typecheck` 会报。全部路由名见 `src/route-map.d.ts`
 - `src/route-map.d.ts` 由 `pnpm dev` / `pnpm build` 生成，要提交，不要手改。新增、删除、改名页面后，先跑一次 `pnpm build`（或开着 `pnpm dev`）再跑 `pnpm verify`，否则 typecheck 会报找不到新的路由名
 - 路由的 meta（标题、权限、布局）在页面的 `<script setup>` 里用 `definePage({ meta: { ... } })` 写，不用 `<route>` 块
 - 动态参数、路由分组的文件名带方括号和圆括号（`[id].vue`、`(admin)/`），在 shell 里要加引号：`cat 'src/pages/users/[id].vue'`。不加引号时 zsh 把它当成通配符，报 `no matches found`，并不是文件不存在

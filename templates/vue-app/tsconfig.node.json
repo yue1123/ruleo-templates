@@ -5,6 +5,7 @@
     "eslint.config.ts",
     "stylelint.config.ts",
     ".dependency-cruiser.ts",
-    "knip.config.ts"
+    "knip.config.ts",
+    "ruleo.config.ts"
   ]
 }
