@@ -6,6 +6,8 @@
     "stylelint.config.ts",
     ".dependency-cruiser.ts",
     "knip.config.ts",
+    "playwright.config.ts",
+    "e2e",
     "ruleo.config.ts"
   ]
 }

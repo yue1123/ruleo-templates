@@ -9,7 +9,7 @@ import zh from './zh.json'
 /** 文案的结构以中文为准：其他语言缺了、多了 key，pnpm i18n 会报 */
 type MessageSchema = typeof zh
 
-export const i18n = createI18n<[MessageSchema], 'en' | 'zh'>({
+export const i18n = createI18n<[MessageSchema], 'en' | 'zh', false>({
   // 只用 Composition API（useI18n），vite.config.ts 里关掉了 Legacy API
   legacy: false,
   locale: 'zh',

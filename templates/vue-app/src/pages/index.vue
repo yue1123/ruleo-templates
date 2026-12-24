@@ -78,14 +78,14 @@ body {
 
 <style scoped>
 .welcome {
-  --text: #08060d;
-  --muted: #6b6375;
-  --background: #ffffff;
-  --surface: #f7f6f9;
-  --border: #e5e4e7;
-  --accent: #2f9e6e;
-  --accent-soft: rgb(66 184 131 / 14%);
-  --glow: 0.5;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --background: #16171d;
+  --surface: #1d1e25;
+  --border: #2e303a;
+  --accent: #42b883;
+  --accent-soft: rgb(66 184 131 / 16%);
+  --glow: 0.65;
 
   box-sizing: border-box;
   display: flex;
@@ -102,19 +102,6 @@ body {
   line-height: 1.5;
   color: var(--text);
   background: var(--background);
-}
-
-@media (prefers-color-scheme: dark) {
-  .welcome {
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --background: #16171d;
-    --surface: #1d1e25;
-    --border: #2e303a;
-    --accent: #42b883;
-    --accent-soft: rgb(66 184 131 / 16%);
-    --glow: 0.65;
-  }
 }
 
 /* 上半部分 */

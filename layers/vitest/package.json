@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:repeat": "pnpm -r --include-workspace-root test --repeats 9 --retry 0 --changed"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

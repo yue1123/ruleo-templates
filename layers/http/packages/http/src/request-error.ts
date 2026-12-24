@@ -26,28 +26,26 @@ export interface RequestErrorDetails {
   cause?: unknown
 }
 
-/** 没有指定 message 时的默认提示，可以直接展示给用户 */
-function defaultMessage(kind: RequestErrorKind, status: number | undefined): string {
+/** 没有指定 message 时的默认内容：给日志和错误上报看的，不直接展示给用户（展示的文案由应用按 kind 翻译） */
+function defaultMessage(kind: RequestErrorKind, status: number | string = 'error'): string {
   switch (kind) {
     case 'network': {
-      return '网络连接失败，请检查网络后重试'
+      return 'Network error'
     }
     case 'timeout': {
-      return '请求超时，请稍后重试'
+      return 'Request timed out'
     }
     case 'aborted': {
-      return '请求已取消'
+      return 'Request aborted'
     }
     case 'http': {
-      return status !== undefined && status >= 500
-        ? `服务器出错了，请稍后重试（HTTP ${status}）`
-        : `请求失败（HTTP ${status ?? '未知状态'}）`
+      return `HTTP ${status}`
     }
     case 'business': {
-      return '操作失败'
+      return 'Business error'
     }
     case 'parse': {
-      return '响应数据格式不正确'
+      return 'Invalid response body'
     }
   }
 }
@@ -61,7 +59,7 @@ export class RequestError extends Error {
   readonly request: Request | undefined
   readonly response: Response | undefined
 
-  /** `message` 不传时用按 kind 生成的默认提示 */
+  /** `message` 不传时用按 kind 生成的默认内容。`business` 传后端给的提示，它会展示给用户 */
   constructor(kind: RequestErrorKind, message?: string, details: RequestErrorDetails = {}) {
     super(message ?? defaultMessage(kind, details.status), { cause: details.cause })
     this.kind = kind

@@ -52,6 +52,11 @@ describe('成功的请求', () => {
   })
 })
 
+it('用了 onUploadProgress 直接报错，提示改用 upload', async () => {
+  const request = client().post('files', { body: 'x', onUploadProgress: () => {} })
+  await expect(request).rejects.toThrow('要上传进度用 createUpload 生成的 upload')
+})
+
 describe('token', () => {
   it('getToken 有值时写进 Authorization', async () => {
     const authorization = vi.fn<(value: string | undefined) => void>()
@@ -84,7 +89,7 @@ describe('失败的请求都抛 RequestError，用 kind 区分', () => {
     )
     const error = await failure(client().get('users/9').json())
     expect(error).toMatchObject({ kind: 'http', status: 404, data: { message: '用户不存在' } })
-    expect(error.message).toBe('请求失败（HTTP 404）')
+    expect(error.message).toBe('HTTP 404')
   })
 
   it('HTTP 5xx：kind 是 http；ky 不重试，重试交给 TanStack Query', async () => {
@@ -92,7 +97,7 @@ describe('失败的请求都抛 RequestError，用 kind 区分', () => {
     server.use(http.get(`${API}/api/users`, handler))
     const error = await failure(client().get('users').json())
     expect(error).toMatchObject({ kind: 'http', status: 503 })
-    expect(error.message).toBe('服务器出错了，请稍后重试（HTTP 503）')
+    expect(error.message).toBe('HTTP 503')
     expect(handler).toHaveBeenCalledTimes(1)
   })
 

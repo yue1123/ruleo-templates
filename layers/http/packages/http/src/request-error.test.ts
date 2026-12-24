@@ -28,11 +28,9 @@ describe('toRequestError：把请求过程中的各种错误转成 RequestError'
 })
 
 describe('RequestError', () => {
-  it('不传 message 时按 kind 给出可以直接展示的提示', () => {
-    expect(new RequestError('timeout').message).toBe('请求超时，请稍后重试')
-    expect(new RequestError('http', undefined, { status: 500 }).message).toBe(
-      '服务器出错了，请稍后重试（HTTP 500）',
-    )
+  it('不传 message 时按 kind 给出便于排查的说明，传了就用传的', () => {
+    expect(new RequestError('timeout').message).toBe('Request timed out')
+    expect(new RequestError('http', undefined, { status: 500 }).message).toBe('HTTP 500')
     expect(new RequestError('business', '库存不足').message).toBe('库存不足')
   })
 })

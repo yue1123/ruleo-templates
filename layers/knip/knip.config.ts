@@ -27,7 +27,7 @@ const config: KnipConfig = {
         '@ruleo/lefthook-config',
         // 共享 hooks 里的密钥检查（@ruleo/lefthook-config 的 src/scripts/secrets.sh）调用它
         'secretlint',
-        // 模板预装的库，写业务代码时直接用，不要另装同类的库（见 AGENTS.md）。项目里用上之后 Knip 会提示删掉这两条
+        // 模板预装的库，写业务代码时直接用，不要另装同类的库（见 AGENTS.md）。用上之后也留着：knip 脚本带了 --no-config-hints，不提示删掉多余的忽略
         '@ruleo/frame',
         'es-toolkit',
       ],

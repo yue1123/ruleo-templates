@@ -1,4 +1,4 @@
-// 创建请求实例：ky 加上统一的错误、token、401 和解包。写法和 ky 一样：http.get('users').json<UserDto[]>()
+// 创建请求实例：ky 加上统一的错误、token、401 和解包。写法和 ky 一样：http.get('users').json<User[]>()
 
 import type { Options, KyInstance } from 'ky'
 
@@ -11,9 +11,10 @@ export const DEFAULT_TIMEOUT = 15_000
 
 /**
  * ky 的选项（`prefix`、`timeout`、`headers`、`hooks` 等，写法见 ky 文档），加上几个由应用注入的回调。
- * 不能设置 `retry`（固定为 0，重试只由 TanStack Query 负责）和 `parseJson`（解包用 `unwrap`）
+ * 不能设置 `retry`（固定为 0，重试只由 TanStack Query 负责）、`parseJson`（解包用 `unwrap`）和
+ * `onUploadProgress`（HTTP/1.1 下请求会失败，要进度用 `createUpload`）
  */
-export interface HttpOptions extends Omit<Options, 'retry' | 'parseJson'> {
+export interface HttpOptions extends Omit<Options, 'retry' | 'parseJson' | 'onUploadProgress'> {
   /** 每次请求前取 token，有值时写进 `Authorization: Bearer <token>`；请求自己带了 Authorization 时不覆盖 */
   getToken?: () => string | null | undefined | Promise<string | null | undefined>
   /** 收到 401 时调用（如跳转登录页）。错误照常抛出 */
@@ -89,6 +90,15 @@ export function createHttp(options: HttpOptions = {}): KyInstance {
     parseJson,
     hooks: {
       ...hooks,
+      init: [
+        ({ onUploadProgress }) => {
+          if (!onUploadProgress) return
+          throw new Error(
+            '不要用 onUploadProgress：接口走 HTTP/1.1 时 Chromium 会让请求直接失败（开发时的 mock 测不出来）。要上传进度用 createUpload 生成的 upload（src/api/http.ts），写 onProgress',
+          )
+        },
+        ...(hooks?.init ?? []),
+      ],
       beforeRequest: [
         async ({ request }) => {
           if (!getToken || request.headers.has('Authorization')) return

@@ -4,6 +4,8 @@ import { QueryCache, QueryClient, MutationCache, VueQueryPlugin } from '@tanstac
 
 import { i18n } from '@/locales'
 import { router } from '@/router'
+import { showError } from '@/composables/useToast'
+import { getErrorMessage } from '@/composables/error-message'
 import { shouldRetry, isRequestError, setHttpHandlers } from '@/api/http'
 
 import App from './App.vue'
@@ -19,22 +21,18 @@ async function enableMocking(): Promise<void> {
   })
 }
 
-/** 显示错误提示。TODO: 组件库定下来后换成它的消息提示（如 ElMessage.error(message)） */
-function showError(message: string): void {
-  // eslint-disable-next-line no-console -- 组件库还没定，先输出到控制台占位
-  console.error(message)
-}
-
 /** 查询和修改失败时的全局提示；不想要提示的查询或修改写 meta: { silent: true }，自己处理错误 */
 function notifyError(error: Error, silent: boolean | undefined): void {
   if (silent) return
   if (!isRequestError(error)) {
-    showError('出错了，请稍后重试')
+    // 不是请求失败，多半是代码 bug：页面上只说出错了，具体的错误留在控制台
+    // eslint-disable-next-line no-console -- 给开发者排查用
+    console.error(error)
+  } else if (error.kind === 'aborted' || error.status === 401) {
+    // 取消的请求不算失败；401 由下面的 onUnauthorized 处理
     return
   }
-  // 取消的请求不算失败；401 由下面的 onUnauthorized 处理
-  if (error.kind === 'aborted' || error.status === 401) return
-  showError(error.message)
+  showError(getErrorMessage(error))
 }
 
 const queryClient = new QueryClient({
@@ -63,12 +61,12 @@ router.afterEach(() => {
 
 // 请求层要用 store、router 的部分在这里注入（api 层不能引用它们）
 setHttpHandlers({
-  onUnauthorized: () => {
+  onUnauthorized: (error) => {
     if (unauthorized.isHandled) return
     unauthorized.isHandled = true
     // TODO: 有登录页后跳转过去并带上当前地址（已经在登录页时不要再跳），如
     // void router.replace({ name: 'Login', query: { redirect: router.currentRoute.value.fullPath } })
-    showError('登录已失效，请重新登录')
+    showError(getErrorMessage(error))
   },
 })
 
