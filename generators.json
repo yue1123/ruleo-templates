@@ -11,7 +11,7 @@
       "frameworks": { "vue": "generators/page/vue" }
     },
     "page-component": {
-      "description": "新建一个只给一组页面用的组件和它的测试，放在这组页面旁边的 components/",
+      "description": "新建一个只给一组页面用的组件和它的测试，放在这组页面旁边的 components/<组件名>/",
       "name": {
         "description": "页面组/组件名：页面组是 src/pages/ 下的第一级目录（可以是 (admin) 这样的路由分组），组件名大驼峰",
         "example": "users/UserTable",
@@ -20,7 +20,7 @@
       "frameworks": { "vue": "generators/page-component/vue" }
     },
     "component": {
-      "description": "新建一个几组页面都能用的组件和它的测试，放在 src/components/",
+      "description": "新建一个几组页面都能用的组件和它的测试，放在 src/components/<组件名>/",
       "name": {
         "description": "组件名，大驼峰",
         "example": "UserCard",

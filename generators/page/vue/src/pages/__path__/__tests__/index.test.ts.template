@@ -1,0 +1,12 @@
+import { mount } from '@vue/test-utils'
+
+import { i18n } from '@/locales'
+
+import Page from '../index.vue'
+
+describe('<%= path %> 页面', () => {
+  it('显示标题', () => {
+    const wrapper = mount(Page, { global: { plugins: [i18n] } })
+    expect(wrapper.get('h1').text()).toBe(i18n.global.t('<%= path.camel %>.title'))
+  })
+})

@@ -4,8 +4,6 @@
 
 import type { KnipConfig } from 'knip'
 
-import { existsSync } from 'node:fs'
-
 const config: KnipConfig = {
   workspaces: {
     // 根目录的应用；packages/ 下的本地包按默认规则检查（package.json 的入口、测试文件），不用另外配置
@@ -13,8 +11,8 @@ const config: KnipConfig = {
       entry: [
         // @ruleo/vite-config 的 conventions()（testing 选项）默认把它加进 Vitest 的 setupFiles，Knip 读不到插件运行时补的配置
         'src/test-setup.ts',
-        // ruleo 的配置文件，由 ruleo 自己加载。用到时才有，没有时不写：Knip 会提示这个入口找不到
-        ...(existsSync('ruleo.config.ts') ? ['ruleo.config.ts'] : []),
+        // ruleo 的配置文件，由 ruleo 自己加载
+        'ruleo.config.ts',
       ],
       // @ruleo/stylelint-config 把预设和插件解析成它自己 node_modules 里的路径，Knip 执行配置后会当成本项目引用了这些包；
       // 只把 stylelint.config.ts 当普通入口，分析它的 import

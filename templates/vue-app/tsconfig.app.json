@@ -1,0 +1,10 @@
+{
+  "extends": "@ruleo/ts-config/vue-app.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    // 写 types 会整个替换 vue-app.json 里的列表，前两项要保留；第三项是 __APP_METADATA__ 的类型
+    "types": ["vite/client", "vitest/globals", "@ruleo/vite-config/client"]
+  },
+  // 必须显式写 .vue：只写 "src" 时 .vue 不在 include 里，Vite 的 tsconfigPaths 不处理 .vue 里的导入，@/ 别名会解析失败
+  "include": ["src", "src/**/*.vue"]
+}

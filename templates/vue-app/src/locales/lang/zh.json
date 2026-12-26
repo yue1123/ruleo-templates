@@ -1,0 +1,20 @@
+{
+  "home": {
+    "title": "开始开发",
+    "hint": "编辑 {file} 并保存，页面会立即更新",
+    "links": "相关链接",
+    "docs": {
+      "title": "团队文档",
+      "text": "团队规范、工具用法和常见问题"
+    },
+    "repository": {
+      "title": "GitLab 仓库",
+      "text": "模板和共享配置的源码，问题和建议也提在这里"
+    },
+    "greeting": {
+      "idle": "Hello World",
+      "loading": "请求中…",
+      "error": "请求失败，点击重试"
+    }
+  }
+}

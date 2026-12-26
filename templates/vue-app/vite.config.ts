@@ -5,6 +5,7 @@
 import { msw } from 'msw/vite'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import tailwindcss from '@tailwindcss/vite'
 
 import { conventions } from '@ruleo/vite-config'
 
@@ -18,6 +19,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    tailwindcss(),
     // fileRoutes：约定式路由，src/pages/ 下的 .vue 都是页面，路径按目录结构生成；
     // 页面旁边的 components/ 不生成路由；路由类型写到 src/route-map.d.ts（要提交）
     conventions({ fileRoutes: true }),

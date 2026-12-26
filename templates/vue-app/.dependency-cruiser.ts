@@ -5,6 +5,8 @@ import { defineConfig } from '@ruleo/depcruise-config'
 
 export default defineConfig({
   framework: 'vue',
+  // 路径别名 @/ 写在这份里，tsconfig.json 只是入口
+  tsConfig: 'tsconfig.app.json',
   // 请求层是本地包 packages/http：请求库（ky 等）只能在包里用，应用里只有 api 层能引用这个包
   httpPackage: 'packages/http',
 })

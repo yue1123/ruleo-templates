@@ -1,0 +1,45 @@
+import { mount } from '@vue/test-utils'
+import { http, HttpResponse } from 'msw'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+
+import type { <%= name.pascal %> } from '@/types/<%= name %>'
+
+import { server } from '@/mocks/server'
+
+import { use<%= name.pascal %>List } from '../use<%= name.pascal %>List'
+
+/** 在组件里调用（useQuery 要用到注入的 QueryClient），每个用例一个新的 QueryClient，缓存不串 */
+function setup() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  let result: ReturnType<typeof use<%= name.pascal %>List> | undefined
+  mount(
+    {
+      setup() {
+        result = use<%= name.pascal %>List()
+        return () => null
+      },
+    },
+    { global: { plugins: [[VueQueryPlugin, { queryClient }]] } },
+  )
+  if (result === undefined) throw new Error('setup 没有执行')
+  return result
+}
+
+describe('use<%= name.pascal %>List', () => {
+  it('返回接口的数据', async () => {
+    const list: <%= name.pascal %>[] = [{ id: 1 }]
+    server.use(http.get('/api/<%= url %>', () => HttpResponse.json(list)))
+    const { data } = setup()
+    await vi.waitFor(() => {
+      expect(data.value).toEqual(list)
+    })
+  })
+
+  it('接口出错时给出错误', async () => {
+    server.use(http.get('/api/<%= url %>', () => new HttpResponse(null, { status: 500 })))
+    const { error } = setup()
+    await vi.waitFor(() => {
+      expect(error.value).toMatchObject({ kind: 'http', status: 500 })
+    })
+  })
+})

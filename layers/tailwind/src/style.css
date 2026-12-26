@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import '@ruleo/tailwind-utilities';
+
+/* 整个应用默认是深色；颜色写成变量，用 bg-background、text-muted 这样的类名 */
+@theme {
+  --color-background: #16171d;
+  --color-surface: #1d1e25;
+  --color-border: #2e303a;
+  --color-foreground: #f3f4f6;
+  --color-muted: #9ca3af;
+  --color-accent: #42b883;
+}
+
+@layer base {
+  html {
+    @apply bg-background text-foreground scheme-dark;
+  }
+}

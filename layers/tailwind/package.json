@@ -1,0 +1,7 @@
+{
+  "devDependencies": {
+    "@ruleo/tailwind-utilities": "^0.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,16 @@
+<script setup lang="ts">
+// 文件都叫 index.vue，写上名字，Vue 的警告和开发工具里才认得出是哪个组件
+defineOptions({ name: '<%= name %>' })
+
+defineProps<{
+  /** 标题 */
+  title: string
+}>()
+</script>
+
+<template>
+  <section>
+    <h2>{{ title }}</h2>
+    <slot />
+  </section>
+</template>

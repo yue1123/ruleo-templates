@@ -5,5 +5,5 @@
     // 不写时 TypeScript 会加载所有 @types 包，源码里误用 process、Buffer 也能通过类型检查。测试用的 msw/node 不需要 Node 的类型
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

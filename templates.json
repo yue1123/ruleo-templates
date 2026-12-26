@@ -7,6 +7,7 @@
         "base",
         "eslint",
         "stylelint",
+        "tailwind",
         "depcheck",
         "knip",
         "i18n",

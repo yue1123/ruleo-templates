@@ -1,0 +1,10 @@
+import { <%= name %> } from '../<%= name %>'
+
+describe('<%= name %>', () => {
+  it('从初始值开始，更新后是新的值', () => {
+    const { value, update } = <%= name %>(1)
+    expect(value.value).toBe(1)
+    update(2)
+    expect(value.value).toBe(2)
+  })
+})

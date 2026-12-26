@@ -1,12 +1,12 @@
+import './style.css'
+
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import { QueryCache, QueryClient, MutationCache, VueQueryPlugin } from '@tanstack/vue-query'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 
-import { i18n } from '@/locales'
 import { router } from '@/router'
-import { showError } from '@/composables/useToast'
-import { getErrorMessage } from '@/composables/error-message'
-import { shouldRetry, isRequestError, setHttpHandlers } from '@/api/http'
+import { shouldRetry } from '@/api/http'
+import { i18n, setLocale } from '@/locales'
 
 import App from './App.vue'
 
@@ -21,56 +21,12 @@ async function enableMocking(): Promise<void> {
   })
 }
 
-/** 查询和修改失败时的全局提示；不想要提示的查询或修改写 meta: { silent: true }，自己处理错误 */
-function notifyError(error: Error, silent: boolean | undefined): void {
-  if (silent) return
-  if (!isRequestError(error)) {
-    // 不是请求失败，多半是代码 bug：页面上只说出错了，具体的错误留在控制台
-    // eslint-disable-next-line no-console -- 给开发者排查用
-    console.error(error)
-  } else if (error.kind === 'aborted' || error.status === 401) {
-    // 取消的请求不算失败；401 由下面的 onUnauthorized 处理
-    return
-  }
-  showError(getErrorMessage(error))
-}
-
 const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    onError: (error, query) => {
-      notifyError(error, query.meta?.silent)
-    },
-  }),
-  mutationCache: new MutationCache({
-    onError: (error, _variables, _onMutateResult, mutation) => {
-      notifyError(error, mutation.meta?.silent)
-    },
-  }),
-  defaultOptions: {
-    // 查询只重试连不上服务器和 5xx，最多 2 次（请求层的 ky 不重试）；修改不是幂等的，不重试
-    queries: { retry: shouldRetry },
-    mutations: { retry: false },
-  },
+  // 查询只重试连不上服务器和 5xx，最多 2 次；修改不是幂等的，不重试
+  defaultOptions: { queries: { retry: shouldRetry }, mutations: { retry: false } },
 })
 
-// 几个请求同时收到 401 时只处理第一个：已经处理过就跳过，下一次页面跳转完成后再重新处理
-const unauthorized = { isHandled: false }
-router.afterEach(() => {
-  unauthorized.isHandled = false
-})
-
-// 请求层要用 store、router 的部分在这里注入（api 层不能引用它们）
-setHttpHandlers({
-  onUnauthorized: (error) => {
-    if (unauthorized.isHandled) return
-    unauthorized.isHandled = true
-    // TODO: 有登录页后跳转过去并带上当前地址（已经在登录页时不要再跳），如
-    // void router.replace({ name: 'Login', query: { redirect: router.currentRoute.value.fullPath } })
-    showError(getErrorMessage(error))
-  },
-})
-
-await enableMocking()
+await Promise.all([enableMocking(), setLocale('zh')])
 createApp(App)
   .use(createPinia())
   .use(VueQueryPlugin, { queryClient })

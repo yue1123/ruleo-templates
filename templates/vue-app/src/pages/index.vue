@@ -1,14 +1,24 @@
 <!--
-  起始页（路由 /）：脚本、模板、样式都在这一个文件里（另有同名的 .test.ts），文案在 src/locales/ 的 home 下。
-  路由按 src/pages/ 的目录结构自动生成，这个文件就是首页：开始写自己的首页时直接改写它和 index.test.ts，
-  其他页面在 src/pages/ 下按访问路径新建（见 AGENTS.md「页面和路由」）。
+  起始页（路由 /）：文案在 src/locales/lang/ 的 home 下，样式是 Tailwind 的类名，颜色在 src/style.css。
+  「Hello World」按钮走完整的请求流程：types/greeting.ts → api/greeting.ts → composables/useGreeting.ts → 本页，由 mocks/handlers.ts 模拟。
+  开始写自己的首页时直接改写它和 __tests__/index.test.ts，用不到的请求示例一起删掉。
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 
+import { useGreeting } from '@/composables/useGreeting'
+
 const { t } = useI18n()
+const { data: greeting, isFetching, isError, refetch } = useGreeting()
+
+/** 按钮上的字：还没点时是 Hello World，点了以后换成接口返回的内容 */
+const greetingText = computed(() => {
+  if (isFetching.value) return t('home.greeting.loading')
+  if (isError.value) return t('home.greeting.error')
+  return greeting.value?.message ?? t('home.greeting.idle')
+})
 
 // TODO: 团队文档站和 GitLab 仓库的地址确定后填在这里
 const LINKS = {
@@ -18,266 +28,98 @@ const LINKS = {
 
 /** 图示从下到上：pnpm 的橙色过渡到 Vite 的紫色，再到 Vue 的绿色。只是装饰，鼠标移上去时稍微展开 */
 const PLATE_COLORS = ['#f69220', '#d667b4', '#9a5cf6', '#6e8cbf', '#42b883']
-
-const count = ref(0)
 </script>
 
 <template>
-  <div class="welcome">
-    <main class="hero">
-      <div class="graphic" aria-hidden="true">
-        <div class="stack">
+  <div class="flex min-h-screen flex-col px-6 pb-10">
+    <main class="flex flex-1 flex-col items-center justify-center gap-4 pt-16 pb-12 text-center">
+      <div
+        class="group relative isolate mb-4 grid h-44 w-48 place-items-center perspective-[900px]"
+        aria-hidden="true"
+      >
+        <!-- 平板周围淡淡的光晕，颜色和平板一样从下到上是 pnpm、Vite、Vue -->
+        <div
+          class="absolute inset-x-[-25%] top-[-15%] bottom-[-10%] -z-10 bg-[radial-gradient(circle_at_50%_30%,rgb(66_184_131/55%),transparent_55%),radial-gradient(circle_at_35%_60%,rgb(154_92_246/45%),transparent_55%),radial-gradient(circle_at_60%_85%,rgb(246_146_32/45%),transparent_55%)] opacity-65 blur-[32px]"
+        />
+        <div
+          class="relative size-30 translate-y-7 rotate-x-58 -rotate-z-45 [--gap:16px] transform-3d group-hover:[--gap:26px]"
+        >
           <span
             v-for="(color, index) in PLATE_COLORS"
             :key="color"
-            class="plate"
+            class="absolute inset-0 translate-z-[calc(var(--depth)*var(--gap))] rounded-xl border border-(--color)/85 bg-(--color)/55 duration-500 last:bg-(--color) last:shadow-[0_18px_36px_-10px] last:shadow-(color:--color)/70 motion-safe:transition-transform"
             :style="{ '--depth': index, '--color': color }"
           />
         </div>
       </div>
 
-      <h1 class="title">{{ t('home.title') }}</h1>
+      <h1 class="text-[clamp(2.5rem,7vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.02em]">
+        {{ t('home.title') }}
+      </h1>
       <!-- 文案里夹着标签时用 I18nT：{file} 换成下面的插槽。scope="global"：文案都在全局的 src/locales/ 里 -->
-      <I18nT keypath="home.hint" tag="p" class="hint" scope="global">
-        <template #file><code>src/pages/index.vue</code></template>
+      <I18nT keypath="home.hint" tag="p" class="text-muted" scope="global">
+        <template #file>
+          <code class="rounded-sm bg-surface px-1.5 py-0.5 text-sm text-foreground">
+            src/pages/index.vue
+          </code>
+        </template>
       </I18nT>
-      <button type="button" class="counter" @click="count += 1">
-        {{ t('home.counter', { count }) }}
+      <!-- 宽度按最长的那句留好，换文字时按钮不会忽宽忽窄 -->
+      <button
+        type="button"
+        class="mt-2 flex min-w-64 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent bg-accent/16 px-3 py-1.5 font-mono text-accent outline-offset-2 outline-accent hover:border-accent focus-visible:outline-2 active:scale-98 disabled:cursor-default disabled:border-transparent disabled:text-accent/70 motion-safe:transition-transform"
+        :disabled="isFetching"
+        @click="refetch()"
+      >
+        <span
+          v-if="isFetching"
+          class="size-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+          aria-hidden="true"
+        />
+        {{ greetingText }}
       </button>
     </main>
 
-    <nav class="cards" :aria-label="t('home.links')">
-      <a class="card" :href="LINKS.docs" target="_blank" rel="noopener noreferrer">
-        <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <nav
+      class="mx-auto grid w-full max-w-176 grid-cols-1 gap-4 sm:grid-cols-2"
+      :aria-label="t('home.links')"
+    >
+      <a
+        class="flex flex-col gap-1 rounded-xl border border-border bg-surface px-6 py-5 outline-offset-2 outline-accent hover:border-accent focus-visible:outline-2 motion-safe:transition-colors"
+        :href="LINKS.docs"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          class="mb-2 size-5.5 fill-none stroke-accent stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" />
           <path d="M4 21V5M8 7h6M8 11h6" />
         </svg>
-        <span class="card-title">{{ t('home.docs.title') }}</span>
-        <span class="card-text">{{ t('home.docs.text') }}</span>
+        <span class="text-lg font-medium">{{ t('home.docs.title') }}</span>
+        <span class="text-sm text-muted">{{ t('home.docs.text') }}</span>
       </a>
-      <a class="card" :href="LINKS.repository" target="_blank" rel="noopener noreferrer">
-        <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <a
+        class="flex flex-col gap-1 rounded-xl border border-border bg-surface px-6 py-5 outline-offset-2 outline-accent hover:border-accent focus-visible:outline-2 motion-safe:transition-colors"
+        :href="LINKS.repository"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg
+          class="mb-2 size-5.5 fill-none stroke-accent stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <circle cx="6" cy="6" r="2" />
           <circle cx="6" cy="18" r="2" />
           <circle cx="18" cy="8" r="2" />
           <path d="M6 8v8M18 10c0 4-6 3-11 6" />
         </svg>
-        <span class="card-title">{{ t('home.repository.title') }}</span>
-        <span class="card-text">{{ t('home.repository.text') }}</span>
+        <span class="text-lg font-medium">{{ t('home.repository.title') }}</span>
+        <span class="text-sm text-muted">{{ t('home.repository.text') }}</span>
       </a>
     </nav>
   </div>
 </template>
-
-<!-- 只给起始页用的全局样式：删掉本文件后随之消失 -->
-<style>
-body {
-  margin: 0;
-}
-</style>
-
-<style scoped>
-.welcome {
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --background: #16171d;
-  --surface: #1d1e25;
-  --border: #2e303a;
-  --accent: #42b883;
-  --accent-soft: rgb(66 184 131 / 16%);
-  --glow: 0.65;
-
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  padding: 0 1.5rem 2.5rem;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
-  line-height: 1.5;
-  color: var(--text);
-  background: var(--background);
-}
-
-/* 上半部分 */
-
-.hero {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: center;
-  justify-content: center;
-  padding: 4rem 0 3rem;
-  text-align: center;
-}
-
-.graphic {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 12rem;
-  height: 11rem;
-  margin-bottom: 1rem;
-  isolation: isolate;
-  perspective: 900px;
-}
-
-.graphic::before {
-  /* 平板周围淡淡的光晕，颜色和平板一样从下到上是 pnpm、Vite、Vue */
-  position: absolute;
-  inset: -15% -25% -10%;
-  z-index: -1;
-  content: '';
-  background:
-    radial-gradient(circle at 50% 30%, rgb(66 184 131 / 55%), transparent 55%),
-    radial-gradient(circle at 35% 60%, rgb(154 92 246 / 45%), transparent 55%),
-    radial-gradient(circle at 60% 85%, rgb(246 146 32 / 45%), transparent 55%);
-  filter: blur(32px);
-  opacity: var(--glow);
-}
-
-.stack {
-  --gap: 16px;
-
-  position: relative;
-  width: 7.5rem;
-  height: 7.5rem;
-  transform: translateY(1.75rem) rotateX(58deg) rotateZ(-45deg);
-  transform-style: preserve-3d;
-}
-
-.graphic:hover .stack {
-  --gap: 26px;
-}
-
-.plate {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--color) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color) 85%, transparent);
-  border-radius: 12px;
-  transform: translateZ(calc(var(--depth) * var(--gap)));
-}
-
-.plate:last-child {
-  background: var(--color);
-  box-shadow: 0 18px 36px -10px color-mix(in srgb, var(--color) 70%, transparent);
-}
-
-.title {
-  margin: 0;
-  font-size: clamp(2.5rem, 7vw, 3.5rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.hint {
-  margin: 0;
-  color: var(--muted);
-}
-
-code,
-.counter {
-  font-family: ui-monospace, sfmono-regular, menlo, consolas, monospace;
-}
-
-code {
-  padding: 0.15rem 0.4rem;
-  font-size: 0.875em;
-  color: var(--text);
-  background: var(--surface);
-  border-radius: 4px;
-}
-
-.counter {
-  padding: 0.35rem 0.8rem;
-  margin-top: 0.5rem;
-  font-size: 0.95rem;
-  color: var(--accent);
-  cursor: pointer;
-  background: var(--accent-soft);
-  border: 1px solid transparent;
-  border-radius: 6px;
-}
-
-.counter:hover {
-  border-color: var(--accent);
-}
-
-/* 底部的两张卡片 */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  width: 100%;
-  max-width: 44rem;
-  margin: 0 auto;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.25rem 1.5rem;
-  color: inherit;
-  text-decoration: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.card:hover {
-  border-color: var(--accent);
-}
-
-.card-icon {
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-bottom: 0.5rem;
-  fill: none;
-  stroke: var(--accent);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-}
-
-.card-title {
-  font-size: 1.1rem;
-  font-weight: 500;
-}
-
-.card-text {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.counter:focus-visible,
-.card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (width <= 640px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .plate {
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .card {
-    transition: border-color 0.2s;
-  }
-}
-</style>
