@@ -14,7 +14,7 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    "package.json": "pnpm-*.yaml, .nvmrc",
+    "package.json": "pnpm-*.yaml, turbo.json, .nvmrc",
     "eslint.config.*": "ruleo.config.*, .oxlintrc.json, stylelint.config.*, .prettier*, knip.config.*, .dependency-cruiser.*, x18n.config.*",
     ".gitignore": "lefthook.yml",
     "tsconfig.json": "tsconfig.*.json",

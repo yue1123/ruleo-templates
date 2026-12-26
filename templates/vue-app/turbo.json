@@ -1,0 +1,37 @@
+{
+  "$schema": "https://v2-11-11.turborepo.dev/schema.json",
+  // 应用在仓库根目录，它的脚本写成 //#脚本名；packages/ 下的包直接写脚本名。pnpm verify 两边都跑，没变的命中缓存。
+  // 应用依赖的 packages/ 里的源码由 turbo 自动算进缓存，改了会重新跑。新增脚本后跑 pnpm ruleo turbo-discover，按它说的加
+  // .env.local 不提交，turbo 默认看不到它：全部列上，改了环境变量就重新跑
+  "globalDependencies": [".env*"],
+  "tasks": {
+    "//#dev": { "cache": false, "persistent": true },
+    // 产物里有 git commit 和构建时间，还会更新 src/ 里生成的类型：用缓存会拿到旧的，每次都真的构建
+    "//#build": { "cache": false },
+    // 不对应任何脚本：让 packages/ 下的包互相引用时，被引用的包变了，引用它的也重新跑
+    "transit": { "dependsOn": ["^transit"] },
+    // outputLogs：默认只打印失败的；通过时也可能有警告的几项（没人引用的文件、漏翻译等）全部打印
+    "typecheck": { "dependsOn": ["transit"], "outputs": [], "outputLogs": "errors-only" },
+    "//#typecheck": { "outputs": [], "outputLogs": "errors-only" },
+    // 根目录的 lint 连 packages/ 一起查
+    "//#lint": {
+      "inputs": ["$TURBO_DEFAULT$", "packages/*/*.ts", "packages/*/src/**", "packages/*/test/**"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    "//#lint:style": { "outputs": [], "outputLogs": "full" },
+    "//#depcheck": { "outputs": [], "outputLogs": "full" },
+    "//#i18n": { "outputs": [], "outputLogs": "full" },
+    "test": { "dependsOn": ["transit"], "outputs": [], "outputLogs": "errors-only" },
+    "//#test": { "outputs": [], "outputLogs": "errors-only" },
+    // 它会先构建，构建时可能更新 src/route-map.d.ts：等读这个文件的检查跑完再开始
+    "//#test:e2e": {
+      "dependsOn": ["typecheck", "test"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    // 要看整个仓库的引用关系，每次都跑
+    "//#knip": { "cache": false, "outputLogs": "errors-only" },
+    "//#turbo:check": { "cache": false, "outputLogs": "errors-only" }
+  }
+}

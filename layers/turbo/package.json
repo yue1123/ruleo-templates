@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "turbo:check": "ruleo turbo-discover --check"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.11"
+  }
+}

@@ -5,6 +5,7 @@
       "description": "Vue 应用（Vite + Vue Router + Pinia + TanStack Query + vue-i18n）",
       "layers": [
         "base",
+        "turbo",
         "eslint",
         "stylelint",
         "tailwind",

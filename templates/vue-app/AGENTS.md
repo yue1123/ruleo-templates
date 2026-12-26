@@ -10,17 +10,17 @@ Vue 3 + Vite 单页应用。这里只有命令、必须遵守的规则和索引�
 
 ## 动手之前先看
 
-| 要做什么                                | 先看                                         |
-| --------------------------------------- | -------------------------------------------- |
-| 新建页面、组件、接口、组合式函数、store | `pnpm ruleo generate list`，有生成器就用它   |
-| 不确定代码放哪一层、能引用谁            | `pnpm ruleo info layers`                     |
-| 加页面、改路由                          | [docs/pages.md](docs/pages.md)               |
-| 请求接口、写 mock、上传、处理失败       | [docs/http.md](docs/http.md)                 |
-| 改界面上的文字                          | [docs/i18n.md](docs/i18n.md)                 |
-| 写样式、动画                            | [docs/styling.md](docs/styling.md)           |
-| 写测试                                  | [docs/testing.md](docs/testing.md)           |
-| 加依赖、环境变量                        | [docs/dependencies.md](docs/dependencies.md) |
-| 检查没过、提交被拦下                    | [docs/checks.md](docs/checks.md)             |
+| 要做什么                                     | 先看                                         |
+| -------------------------------------------- | -------------------------------------------- |
+| 新建页面、组件、接口、组合式函数、store      | `pnpm ruleo generate list`，有生成器就用它   |
+| 不确定代码放哪一层、能引用谁                 | `pnpm ruleo info layers`                     |
+| 加页面、改路由                               | [docs/pages.md](docs/pages.md)               |
+| 请求接口、写 mock、上传、处理失败            | [docs/http.md](docs/http.md)                 |
+| 改界面上的文字                               | [docs/i18n.md](docs/i18n.md)                 |
+| 写样式、动画                                 | [docs/styling.md](docs/styling.md)           |
+| 写测试                                       | [docs/testing.md](docs/testing.md)           |
+| 加依赖、环境变量                             | [docs/dependencies.md](docs/dependencies.md) |
+| 检查没过、提交被拦下、改 package.json 的脚本 | [docs/checks.md](docs/checks.md)             |
 
 ## 必须遵守
 
