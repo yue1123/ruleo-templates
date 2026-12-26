@@ -1,0 +1,4 @@
+/** 接口返回的数据：字段名和后端一致，会返回 null 的字段写成 `类型 | null` */
+export interface <%= name.pascal %> {
+  id: number
+}

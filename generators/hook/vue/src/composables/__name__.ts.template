@@ -1,0 +1,11 @@
+import { ref, readonly } from 'vue'
+
+export function <%= name %>(initial = 0) {
+  const value = ref(initial)
+
+  function update(next: number): void {
+    value.value = next
+  }
+
+  return { value: readonly(value), update }
+}

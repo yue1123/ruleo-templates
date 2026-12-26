@@ -1,0 +1,10 @@
+import { useQuery } from '@tanstack/vue-query'
+
+import { fetch<%= name.pascal %>List } from '@/api/<%= name %>'
+
+export function use<%= name.pascal %>List() {
+  return useQuery({
+    queryKey: ['<%= name %>', 'list'],
+    queryFn: ({ signal }) => fetch<%= name.pascal %>List(signal),
+  })
+}

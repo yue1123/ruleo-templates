@@ -1,0 +1,11 @@
+import { mount } from '@vue/test-utils'
+
+import <%= name %> from './<%= name %>.vue'
+
+describe('<%= name %>', () => {
+  it('显示标题和内容', () => {
+    const wrapper = mount(<%= name %>, { props: { title: '标题' }, slots: { default: '内容' } })
+    expect(wrapper.get('h2').text()).toBe('标题')
+    expect(wrapper.text()).toContain('内容')
+  })
+})

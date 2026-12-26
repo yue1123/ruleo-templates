@@ -23,6 +23,8 @@ const config: KnipConfig = {
         entry: ['stylelint.config.ts'],
       },
       ignoreDependencies: [
+        // 命令行 pnpm ruleo（按生成器新建代码等），由人和 agent 直接运行，不写在脚本里
+        '@ruleo/cli',
         // lefthook.yml 用 extends 引用 node_modules/@ruleo/lefthook-config/ 下的文件，Knip 不跟踪 extends
         '@ruleo/lefthook-config',
         // 共享 hooks 里的密钥检查（@ruleo/lefthook-config 的 src/scripts/secrets.sh）调用它

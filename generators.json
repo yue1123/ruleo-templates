@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generators": {
+    "page": {
+      "description": "新建一个页面和它的测试（约定式路由，src/pages/ 下）。生成后：用 x18n apply 加上页面标题的文案，再跑 pnpm build 更新路由类型",
+      "name": {
+        "description": "访问路径，不带开头的 /；动态参数写成 [id]，如 users/[id]。不能有 index、components 这两段",
+        "example": "users",
+        "pattern": "(?!(?:.*/)?(?:index|components)(?:/|$))(?:[a-z0-9]+(?:-[a-z0-9]+)*|\\[(?:\\.\\.\\.)?[a-z][a-zA-Z0-9]*\\]|\\([a-z0-9]+(?:-[a-z0-9]+)*\\))(?:/(?:[a-z0-9]+(?:-[a-z0-9]+)*|\\[(?:\\.\\.\\.)?[a-z][a-zA-Z0-9]*\\]|\\([a-z0-9]+(?:-[a-z0-9]+)*\\)))*"
+      },
+      "frameworks": { "vue": "generators/page/vue" }
+    },
+    "page-component": {
+      "description": "新建一个只给一组页面用的组件和它的测试，放在这组页面旁边的 components/",
+      "name": {
+        "description": "页面组/组件名：页面组是 src/pages/ 下的第一级目录（可以是 (admin) 这样的路由分组），组件名大驼峰",
+        "example": "users/UserTable",
+        "pattern": "(?!(?:index|components)/)(?:[a-z0-9]+(?:-[a-z0-9]+)*|\\([a-z0-9]+(?:-[a-z0-9]+)*\\))/[A-Z][a-zA-Z0-9]*"
+      },
+      "frameworks": { "vue": "generators/page-component/vue" }
+    },
+    "component": {
+      "description": "新建一个几组页面都能用的组件和它的测试，放在 src/components/",
+      "name": {
+        "description": "组件名，大驼峰",
+        "example": "UserCard",
+        "pattern": "[A-Z][a-zA-Z0-9]*"
+      },
+      "frameworks": { "vue": "generators/component/vue" }
+    },
+    "hook": {
+      "description": "新建一个组合式函数和它的测试，放在 src/composables/。要请求接口的用 api 生成器",
+      "name": {
+        "description": "函数名，以 use 开头",
+        "example": "useCounter",
+        "pattern": "use[A-Z][a-zA-Z0-9]*"
+      },
+      "frameworks": { "vue": "generators/hook/vue" }
+    },
+    "store": {
+      "description": "新建一个 Pinia store 和它的测试，放在 src/stores/。只放界面状态，接口数据用 api 生成器",
+      "name": {
+        "description": "store 名，kebab-case，不带 store 后缀",
+        "example": "sidebar",
+        "pattern": "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+      },
+      "frameworks": { "vue": "generators/store/vue" }
+    },
+    "api": {
+      "description": "新建一个列表接口：数据类型、请求函数、用 TanStack Query 封装的 useXxxList 和测试。生成后：按后端改 src/types/ 里的字段，在 src/mocks/handlers.ts 加上这个接口的 mock",
+      "name": {
+        "description": "数据的名字，kebab-case、单数，如 user、order-item",
+        "example": "user",
+        "pattern": "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+      },
+      "options": {
+        "url": {
+          "description": "接口地址，不带 /api 前缀和开头的 /，如 users",
+          "required": true
+        }
+      },
+      "frameworks": { "vue": "generators/api/vue" }
+    }
+  }
+}

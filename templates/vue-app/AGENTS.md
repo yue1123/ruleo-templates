@@ -10,6 +10,7 @@ Vue 3 + Vite + Vue Router + Pinia + TanStack Query + vue-i18n 的单页应用，
 - `pnpm test:repeat`：新写或改过测试后跑一次，把还没提交的改动影响到的测试各跑 10 遍，查出时过时不过的（`verify` 只跑一遍）
 - `pnpm lint:fix`：自动修复（import 排序等），先跑它再手动改剩下的
 - `pnpm dev` / `pnpm build`：开发服务器 / 构建
+- `pnpm ruleo generate list`：有哪些生成器，新建页面、组件、接口前先看，见下面的「新建代码用生成器」
 - 单项检查：`pnpm typecheck`、`pnpm lint`、`pnpm lint:style`、`pnpm depcheck`、`pnpm knip`（没人用的文件、导出和依赖，一次检查所有包）、`pnpm i18n`（界面文案：缺的、没人用的、占位符写坏的 key）、`pnpm test`、`pnpm test:e2e`（构建后用真实的 Chrome 打开每个页面）。其中 `typecheck` 和 `test` 只查根目录的应用，`packages/` 下的包用 `pnpm --filter @local/http typecheck` / `test`
 
 ## 代码放在哪
@@ -34,6 +35,26 @@ router → pages → components → composables → stores → api → types / u
 `src/mocks/` 不属于任何一层：放 MSW 的接口 mock，业务代码不能引用它，它只能引用 api、types、utils。
 
 用到哪层再建哪个目录。depcheck 的报错写明了该把代码挪到哪一层，照着改，不要关规则。
+
+## 新建代码用生成器
+
+新建下面这几类代码时**先用生成器**，不要从空文件写起：目录、命名、测试的写法都已经对了，再改成要的内容。
+
+| 要新建什么                             | 命令                                                     |
+| -------------------------------------- | -------------------------------------------------------- |
+| 页面                                   | `pnpm ruleo generate new page 'users/[id]'`              |
+| 只给一组页面用的组件                   | `pnpm ruleo generate new page-component users/UserTable` |
+| 几组页面都要用的组件                   | `pnpm ruleo generate new component UserCard`             |
+| 列表接口：类型、请求函数、`useXxxList` | `pnpm ruleo generate new api user --set url=users`       |
+| 组合式函数                             | `pnpm ruleo generate new hook useCounter`                |
+| Pinia store（界面状态）                | `pnpm ruleo generate new store sidebar`                  |
+
+- 名字的写法、选项以 `pnpm ruleo generate list --json` 为准
+- 只新建文件，不改已有的，有一个文件已经存在就一个都不写。所以剩下的要自己补：
+  - 页面：标题的 key 是路径的小驼峰（`users/[id]` 是 `usersId.title`），用 `x18n apply` 加上文案（见「界面文案」），再跑 `pnpm build` 更新路由类型。没补时 `pnpm verify` 会报
+  - 接口：按后端改 `src/types/` 里的字段，在 `src/mocks/handlers.ts` 加上 mock；详情、新增、修改照着列表的写法往同一个文件里加
+- 生成的内容是起点：用不到的部分删掉，测试跟着改
+- 报没有配置模板仓库（`GENERATE_NO_SOURCE`）时，照「代码放在哪」手写，并告诉用户
 
 ## 页面和路由
 

@@ -12,6 +12,7 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@ruleo/cli": "^0.0.0",
     "@ruleo/lefthook-config": "^0.0.0",
     "@ruleo/ts-config": "^0.0.0",
     "@types/node": "^24.19.2",

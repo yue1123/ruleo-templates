@@ -1,0 +1,7 @@
+import type { <%= name.pascal %> } from '@/types/<%= name %>'
+
+import { http } from '@/api/http'
+
+export async function fetch<%= name.pascal %>List(signal?: AbortSignal): Promise<<%= name.pascal %>[]> {
+  return await http.get('<%= url %>', { signal }).json<<%= name.pascal %>[]>()
+}
