@@ -20,7 +20,7 @@ const greetingText = computed(() => {
   return greeting.value?.message ?? t('home.greeting.idle')
 })
 
-// TODO: 团队文档站和 GitLab 仓库的地址确定后填在这里
+// TODO: 文档站和仓库的地址确定后填在这里
 const LINKS = {
   docs: '#',
   repository: '#',

@@ -4,11 +4,11 @@
     "hint": "Edit {file} and save, the page updates right away",
     "links": "Related links",
     "docs": {
-      "title": "Team docs",
-      "text": "Team conventions, tool usage and FAQ"
+      "title": "Docs",
+      "text": "Conventions, tool usage and FAQ"
     },
     "repository": {
-      "title": "GitLab repository",
+      "title": "Repository",
       "text": "Source of the templates and shared configs; file issues and ideas here"
     },
     "greeting": {
