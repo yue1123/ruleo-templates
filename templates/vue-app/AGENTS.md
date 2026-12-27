@@ -19,7 +19,8 @@ Vue 3 + Vite 单页应用。这里只有命令、必须遵守的规则和索引�
 | 改界面上的文字                               | [docs/i18n.md](docs/i18n.md)                 |
 | 写样式、动画                                 | [docs/styling.md](docs/styling.md)           |
 | 写测试                                       | [docs/testing.md](docs/testing.md)           |
-| 加依赖、环境变量                             | [docs/dependencies.md](docs/dependencies.md) |
+| 加、升级依赖，加环境变量，跟上新的模板       | [docs/dependencies.md](docs/dependencies.md) |
+| 同步团队的 AI 规则，把改动推回团队           | `pnpm ruleo ai --help`                       |
 | 检查没过、提交被拦下、改 package.json 的脚本 | [docs/checks.md](docs/checks.md)             |
 
 ## 必须遵守
