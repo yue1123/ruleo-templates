@@ -17,6 +17,7 @@ generators/<生成器>/  生成器的模板文件，按框架分目录
 - 按 `layers` 的顺序叠加，最后叠加 `templates/<模板>/`；本 README 等其他文件不会进入生成的项目
 - `package.json`（包括子目录里的）在多个层里出现时深合并；同一个键写了不同的值会报错
 - 其他文件只能出现在一处，重复会报错
+- `templates.json` 的 `starters` 是起始代码：生成以后归项目的文件和目录。项目改过其中一个，`ruleo upgrade-template` 就整组都不再更新，只提示模板改了哪几个。以后还要靠升级修的（`packages/http`、测试的准备文件、各种配置）不要写进去；新加了示例文件要跟着加
 - 生成时根目录 `package.json` 的 `name` 会改成项目名，模板来源写进 `ruleo.config.ts`（模板里没有这个文件，由 ruleo 新建）
 
 | 层          | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |

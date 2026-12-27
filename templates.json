@@ -16,6 +16,23 @@
         "msw",
         "http",
         "e2e"
+      ],
+      "starters": [
+        "index.html",
+        ".env",
+        ".env.development",
+        "src/main.ts",
+        "src/App.vue",
+        "src/style.css",
+        "src/pages",
+        "src/router",
+        "src/route-map.d.ts",
+        "src/api/http.ts",
+        "src/api/greeting.ts",
+        "src/composables/useGreeting.ts",
+        "src/types/greeting.ts",
+        "src/mocks/handlers.ts",
+        "src/locales/lang"
       ]
     }
   }

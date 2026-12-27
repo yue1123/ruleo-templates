@@ -25,6 +25,7 @@
 ## 提交
 
 - hook 失败时按输出的第一行修改，不要用 `--no-verify` 或 `LEFTHOOK=0` 跳过
+- 被 `conflict-markers` 拦下：冲突没处理完就 `git add` 了，合并两边、删掉 `<<<<<<<` 等标记再提交
 - 被 `risky-paths` 拦下（改了关键配置）：先尝试去掉这些改动；确实需要的，停下来把清单和理由告诉用户，由用户运行 `approve`
 - 提交信息用 Conventional Commits。要写正文时和标题空一行，每行以 `- ` 开头，最多 5 条；不加 `Co-Authored-By`
 - 提交历史保持一条直线：同步主分支用 `git fetch origin && git rebase origin/main`，不要 `git merge`。rebase 之后要强推的先告诉用户，用 `--force-with-lease`
