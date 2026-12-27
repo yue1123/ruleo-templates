@@ -3,7 +3,7 @@
     "lint:style": "stylelint \"src/**/*.{css,scss,vue}\""
   },
   "devDependencies": {
-    "@ruleo/stylelint-config": "^0.0.0",
+    "@ruleo/stylelint-config": "^0.1.0-beta.0",
     "stylelint": "^18.0.0"
   }
 }
