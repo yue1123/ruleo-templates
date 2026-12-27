@@ -1,0 +1,46 @@
+# 合并到 main 以后：检查通过，就给模板升一个版本号（git tag 和 GitHub Release）。
+# 只改了 README、CI 时不升。怎么算出版本号见 .github/scripts/next-version.mts
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# 接连合并几次时排队，一次只升一个版本号
+concurrency:
+  group: release
+
+jobs:
+  verify:
+    # fork 里不跑
+    if: github.repository == 'yue1123/ruleo-templates'
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+
+  version:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # 要看上一个 tag 以来的提交
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: layers/base/.nvmrc
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node .github/scripts/next-version.mts)
+          if [ -z "$version" ]; then
+            echo '模板的内容没有变，不升版本号'
+            exit 0
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --generate-notes

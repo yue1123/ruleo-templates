@@ -1,0 +1,36 @@
+# 每天查一次 npm：@ruleo/* 出了模板的范围装不到的版本时，提一个 PR 改范围。只提 PR，合不合由人决定。
+# 合并以后由 release.yml 给模板升版本号
+name: upgrade-ruleo
+
+on:
+  schedule:
+    # 北京时间每天 10:17；整点排队的人多，容易被推迟
+    - cron: '17 2 * * *'
+  # 刚发布完不想等，在 Actions 页面手动运行
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upgrade-ruleo
+
+jobs:
+  pull-request:
+    # fork 里不跑
+    if: github.repository == 'yue1123/ruleo-templates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # 保留登录信息，下面要推分支
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: layers/base/.nvmrc
+      - run: .github/scripts/open-pull-request.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

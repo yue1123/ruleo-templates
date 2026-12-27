@@ -1,0 +1,69 @@
+# 用每个模板生成一个项目，装上依赖，跑它自己的全部检查。
+# 检查的内容都在模板的 pnpm verify 里，这里只准备环境
+name: verify
+
+on:
+  pull_request:
+  # main 上的提交由 release.yml 调用：检查过了才升版本号
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      templates: ${{ steps.list.outputs.templates }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: layers/base/.nvmrc
+      - run: node --test .github/scripts/*.test.mts
+      # 加了模板不用改这里
+      - id: list
+        run: echo "templates=$(jq -c '.templates | keys' templates.json)" >> "$GITHUB_OUTPUT"
+
+  template:
+    name: ${{ matrix.template }}
+    needs: scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # 一个模板失败时其他的照样跑完
+      fail-fast: false
+      matrix:
+        template: ${{ fromJSON(needs.scripts.outputs.templates) }}
+    env:
+      APP: ${{ github.workspace }}/../app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # pnpm、Node 的版本和生成的项目用同一份
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: layers/base/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: layers/base/.nvmrc
+          check-latest: true
+      # 和使用者一样用发布出来的 ruleo；--source 读这次检出的文件
+      - run: pnpm create @ruleo@latest "$APP" --template "$TEMPLATE" --source "$GITHUB_WORKSPACE"
+        env:
+          TEMPLATE: ${{ matrix.template }}
+      # 新项目没有 lockfile。不加 --strict-peer-dependencies：第三方依赖之间的版本冲突也会让它失败
+      - run: pnpm install --no-frozen-lockfile
+        working-directory: ${{ env.APP }}
+      - run: pnpm verify
+        working-directory: ${{ env.APP }}
+        env:
+          # CI 的机器核数少，同时跑太多会互相拖慢、超时
+          TURBO_CONCURRENCY: 2
+      - run: pnpm build
+        working-directory: ${{ env.APP }}

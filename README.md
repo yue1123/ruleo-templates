@@ -73,6 +73,21 @@ create-ruleo my-app --template vue-app --source ../ruleo-templates      # 读工
 create-ruleo my-app --template vue-app --source ../ruleo-templates --ref some-branch
 ```
 
+## CI 和版本号
+
+| workflow        | 什么时候运行                | 做什么                                                                       |
+| --------------- | --------------------------- | ---------------------------------------------------------------------------- |
+| `verify`        | PR、合并到 `main` 以后      | 用每个模板生成一个项目，跑 `pnpm verify` 和 `pnpm build`                     |
+| `upgrade-ruleo` | 每天，或在 Actions 手动运行 | `@ruleo/*` 出了范围装不到的版本时，提一个 PR 改范围。只提 PR，合不合由你定   |
+| `release`       | 合并到 `main` 以后          | 检查通过，就给模板升一个版本号（git tag 和 Release）。只改 README、CI 时不升 |
+
+- `upgrade-ruleo` 提的 PR 要先点「Approve workflows to run」才会跑检查。没过就往它的分支推提交，不想升级就关掉
+- 版本号按提交信息算：有 `feat` 升 minor，其余升 patch；1.0 以后不兼容的改动（`feat!:`）升 major。用 `--ref v0.2.0` 可以创建某一版的项目
+- 仓库要在 Settings → Actions → General 勾上「Allow GitHub Actions to create and approve pull requests」
+- 仓库 60 天没有动静时 GitHub 会停掉定时任务，到 Actions 页面重新启用
+
+脚本在 `.github/scripts/`，改了以后跑 `node --test .github/scripts/*.test.mts`。
+
 ## 许可证
 
 [MIT](LICENSE)
