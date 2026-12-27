@@ -1,8 +1,14 @@
-# fe-templates
+# ruleo-templates
 
-`create-ruleo`（`@ruleo/create`）使用的模板仓库。CLI 运行时拉取本仓库（默认 `main` 分支），合并到 `main` 后立即生效。
+[ruleo](https://github.com/yue1123/ruleo) 默认的模板仓库，用它创建项目：
 
-为什么这样设计，见 ruleo 文档站的「架构决策 → 创建项目」。
+```sh
+pnpm create @ruleo my-app --template vue-app
+```
+
+这里只有模板的内容，读取和组合模板的代码在 npm 包 `@ruleo/templates` 里。CLI 运行时拉取本仓库（默认 `main` 分支），合并到 `main` 后立即生效。
+
+想要一份自己的模板仓库，运行 `ruleo templates init <目录>` 新建一个，创建项目时用 `--source` 指过去。为什么这样设计，见 [架构决策：创建项目](https://github.com/yue1123/ruleo/blob/main/docs/design/decisions/create.md)。
 
 ## 结构
 
@@ -54,8 +60,8 @@ generators/<生成器>/  生成器的模板文件，按框架分目录
 在生成的项目里调试，`--source` 读工作区，不用先提交：
 
 ```sh
-pnpm ruleo generate new page users --source ../fe-templates --patch   # 只看会生成什么
-pnpm ruleo generate new page users --source ../fe-templates
+pnpm ruleo generate new page users --source ../ruleo-templates --patch   # 只看会生成什么
+pnpm ruleo generate new page users --source ../ruleo-templates
 ```
 
 改完把每个生成器都实际生成一遍，再跑 `pnpm verify`。
@@ -63,6 +69,10 @@ pnpm ruleo generate new page users --source ../fe-templates
 ## 调试模板
 
 ```sh
-create-ruleo my-app --template vue-app --source ../fe-templates      # 读工作区，不用先提交
-create-ruleo my-app --template vue-app --source ../fe-templates --ref some-branch
+create-ruleo my-app --template vue-app --source ../ruleo-templates      # 读工作区，不用先提交
+create-ruleo my-app --template vue-app --source ../ruleo-templates --ref some-branch
 ```
+
+## 许可证
+
+[MIT](LICENSE)
